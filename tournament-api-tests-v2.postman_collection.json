@@ -1,0 +1,2434 @@
+{
+  "info": {
+    "name": "Tournament Management System - API tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "password",
+      "value": "SuperSecretPassword159@"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@tournament.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "SuperSecretPassword159@"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "org1Email",
+      "value": ""
+    },
+    {
+      "key": "org2Email",
+      "value": ""
+    },
+    {
+      "key": "org1Id",
+      "value": ""
+    },
+    {
+      "key": "org2Id",
+      "value": ""
+    },
+    {
+      "key": "orgToken",
+      "value": ""
+    },
+    {
+      "key": "org2Token",
+      "value": ""
+    },
+    {
+      "key": "sportId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Auth",
+      "item": [
+        {
+          "name": "Login seeded admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString();",
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"org1Email\", \"org1_\" + runId + \"@test.com\");",
+                  "pm.collectionVariables.set(\"org2Email\", \"org2_\" + runId + \"@test.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const token = j.token || j.accessToken || j.jwt || j.access_token;",
+                  "pm.test(\"Got an admin token\", () => pm.expect(token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"adminToken\", token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register user 1 (becomes organizer 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Organizer One\",\n  \"email\": \"{{org1Email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is one of [200, 201]\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const j = pm.response.json();",
+                  "const id = j.id || j.userId || (j.user && j.user.id);",
+                  "pm.test(\"Got user 1 id\", () => pm.expect(id).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"org1Id\", id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Promote user 1 to ORGANIZER",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{org1Id}}/role",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ORGANIZER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Role is ORGANIZER\", () => pm.expect(pm.response.json().role).to.eql(\"ORGANIZER\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login organizer 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{org1Email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const token = j.token || j.accessToken || j.jwt || j.access_token;",
+                  "pm.test(\"Got a token\", () => pm.expect(token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"orgToken\", token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register user 2 (becomes organizer 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Organizer Two\",\n  \"email\": \"{{org2Email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is one of [200, 201]\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const j = pm.response.json();",
+                  "const id = j.id || j.userId || (j.user && j.user.id);",
+                  "pm.test(\"Got user 2 id\", () => pm.expect(id).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"org2Id\", id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Promote user 2 to ORGANIZER",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/users/{{org2Id}}/role",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"ORGANIZER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Role is ORGANIZER\", () => pm.expect(pm.response.json().role).to.eql(\"ORGANIZER\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login organizer 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{org2Email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const token = j.token || j.accessToken || j.jwt || j.access_token;",
+                  "pm.test(\"Got a token\", () => pm.expect(token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"org2Token\", token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 - Sports and scoring types",
+      "item": [
+        {
+          "name": "Create sport",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sportName\": \"Football {{runId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"sportId\", pm.response.json().sportId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create sport without login is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sportName\": \"Hacked {{runId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is one of [401, 403]\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate sport is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sports",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sportName\": \"Football {{runId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add scoring type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sports/{{sportId}}/scoring-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Goal\",\n  \"points\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Points = 1\", () => pm.expect(pm.response.json().points).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid scoring type is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sports/{{sportId}}/scoring-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"points\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List scoring types (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sports/{{sportId}}/scoring-types"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has 1\", () => pm.expect(pm.response.json().length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List sports (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sports"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Is a list\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 - League (double round-robin)",
+      "item": [
+        {
+          "name": "Create LEAGUE tournament",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"League {{runId}}\",\n  \"tournamentFormat\": \"LEAGUE\",\n  \"sportId\": \"{{sportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"leagueId\", pm.response.json().id);",
+                  "pm.test(\"Starts as DRAFT\", () => pm.expect(pm.response.json().status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add 4 teams (script) and verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/teams"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get(\"baseUrl\");",
+                  "const tid = pm.collectionVariables.get(\"leagueId\");",
+                  "const token = pm.collectionVariables.get(\"orgToken\");",
+                  "for (let i = 1; i <= 4; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: base + \"/api/tournaments/\" + tid + \"/teams\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"Team \" + i }) }",
+                  "  }, (err, res) => { if (err || res.code !== 201) console.log(\"Add team \" + i + \" failed\", err || res.code); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has 4 teams\", () => pm.expect(pm.response.json().length).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate team name is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/teams",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Team 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other organizer cannot edit it",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{org2Token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Stolen\",\n  \"tournamentFormat\": \"LEAGUE\",\n  \"sportId\": \"{{sportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate fixtures (no body = double)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/fixtures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const matches = pm.response.json();",
+                  "pm.test(\"12 matches\", () => pm.expect(matches.length).to.eql(12));",
+                  "pm.test(\"6 rounds\", () => pm.expect(Math.max(...matches.map(m => m.round))).to.eql(6));",
+                  "pm.test(\"All SCHEDULED with 0-0\", () => matches.forEach(m => { pm.expect(m.status).to.eql(\"SCHEDULED\"); pm.expect(m.homeScore).to.eql(0); pm.expect(m.awayScore).to.eql(0); }));",
+                  "pm.test(\"No team twice in a round\", () => { const byRound = {}; matches.forEach(m => { (byRound[m.round] = byRound[m.round] || []).push(m.homeTeamId, m.awayTeamId); }); Object.values(byRound).forEach(ids => pm.expect(new Set(ids).size).to.eql(ids.length)); });",
+                  "pm.test(\"No duplicate ordered pair\", () => { const s = new Set(matches.map(m => m.homeTeamId + \">\" + m.awayTeamId)); pm.expect(s.size).to.eql(matches.length); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate again is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/fixtures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adding a team after start is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/teams",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Late team\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get matches without login",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/matches"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"12 matches\", () => pm.expect(pm.response.json().length).to.eql(12));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tournament is now ONGOING",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{leagueId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ONGOING\", () => pm.expect(pm.response.json().status).to.eql(\"ONGOING\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 - League (single round-robin)",
+      "item": [
+        {
+          "name": "Create LEAGUE tournament",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Single {{runId}}\",\n  \"tournamentFormat\": \"LEAGUE\",\n  \"sportId\": \"{{sportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"singleId\", pm.response.json().id);",
+                  "pm.test(\"Starts as DRAFT\", () => pm.expect(pm.response.json().status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add 4 teams (script) and verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{singleId}}/teams"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get(\"baseUrl\");",
+                  "const tid = pm.collectionVariables.get(\"singleId\");",
+                  "const token = pm.collectionVariables.get(\"orgToken\");",
+                  "for (let i = 1; i <= 4; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: base + \"/api/tournaments/\" + tid + \"/teams\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"Team \" + i }) }",
+                  "  }, (err, res) => { if (err || res.code !== 201) console.log(\"Add team \" + i + \" failed\", err || res.code); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has 4 teams\", () => pm.expect(pm.response.json().length).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate fixtures (doubleRoundRobin false)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{singleId}}/fixtures",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doubleRoundRobin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const matches = pm.response.json();",
+                  "pm.test(\"6 matches\", () => pm.expect(matches.length).to.eql(6));",
+                  "pm.test(\"3 rounds\", () => pm.expect(Math.max(...matches.map(m => m.round))).to.eql(3));",
+                  "pm.test(\"All SCHEDULED with 0-0\", () => matches.forEach(m => { pm.expect(m.status).to.eql(\"SCHEDULED\"); pm.expect(m.homeScore).to.eql(0); pm.expect(m.awayScore).to.eql(0); }));",
+                  "pm.test(\"No team twice in a round\", () => { const byRound = {}; matches.forEach(m => { (byRound[m.round] = byRound[m.round] || []).push(m.homeTeamId, m.awayTeamId); }); Object.values(byRound).forEach(ids => pm.expect(new Set(ids).size).to.eql(ids.length)); });",
+                  "pm.test(\"No duplicate ordered pair\", () => { const s = new Set(matches.map(m => m.homeTeamId + \">\" + m.awayTeamId)); pm.expect(s.size).to.eql(matches.length); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 - Knockout",
+      "item": [
+        {
+          "name": "Create KNOCKOUT tournament",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Knockout {{runId}}\",\n  \"tournamentFormat\": \"KNOCKOUT\",\n  \"sportId\": \"{{sportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"koId\", pm.response.json().id);",
+                  "pm.test(\"Starts as DRAFT\", () => pm.expect(pm.response.json().status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add 4 teams (script) and verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{koId}}/teams"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get(\"baseUrl\");",
+                  "const tid = pm.collectionVariables.get(\"koId\");",
+                  "const token = pm.collectionVariables.get(\"orgToken\");",
+                  "for (let i = 1; i <= 4; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: base + \"/api/tournaments/\" + tid + \"/teams\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"Team \" + i }) }",
+                  "  }, (err, res) => { if (err || res.code !== 201) console.log(\"Add team \" + i + \" failed\", err || res.code); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has 4 teams\", () => pm.expect(pm.response.json().length).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate fixtures",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{koId}}/fixtures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const matches = pm.response.json();",
+                  "pm.test(\"2 matches in round null\", () => { pm.expect(matches.length).to.eql(2); matches.forEach(m => pm.expect(m.round).to.eql(null)); });",
+                  "pm.test(\"Every team plays exactly once\", () => { const ids = matches.flatMap(m => [m.homeTeamId, m.awayTeamId]); pm.expect(new Set(ids).size).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create KNOCKOUT tournament",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Knockout bad {{runId}}\",\n  \"tournamentFormat\": \"KNOCKOUT\",\n  \"sportId\": \"{{sportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"koBadId\", pm.response.json().id);",
+                  "pm.test(\"Starts as DRAFT\", () => pm.expect(pm.response.json().status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add 3 teams (script) and verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{koBadId}}/teams"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get(\"baseUrl\");",
+                  "const tid = pm.collectionVariables.get(\"koBadId\");",
+                  "const token = pm.collectionVariables.get(\"orgToken\");",
+                  "for (let i = 1; i <= 3; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: base + \"/api/tournaments/\" + tid + \"/teams\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"Team \" + i }) }",
+                  "  }, (err, res) => { if (err || res.code !== 201) console.log(\"Add team \" + i + \" failed\", err || res.code); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has 3 teams\", () => pm.expect(pm.response.json().length).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 teams is rejected (not a power of 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{koBadId}}/fixtures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Failed generation left the tournament in DRAFT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{koBadId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Still DRAFT\", () => pm.expect(pm.response.json().status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 - Groups + playoff",
+      "item": [
+        {
+          "name": "Create GROUPS_PLAYOFF tournament",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Groups {{runId}}\",\n  \"tournamentFormat\": \"GROUPS_PLAYOFF\",\n  \"sportId\": \"{{sportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"groupsId\", pm.response.json().id);",
+                  "pm.test(\"Starts as DRAFT\", () => pm.expect(pm.response.json().status).to.eql(\"DRAFT\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add 8 teams (script) and verify",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tournaments/{{groupsId}}/teams"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const base = pm.collectionVariables.get(\"baseUrl\");",
+                  "const tid = pm.collectionVariables.get(\"groupsId\");",
+                  "const token = pm.collectionVariables.get(\"orgToken\");",
+                  "for (let i = 1; i <= 8; i++) {",
+                  "  pm.sendRequest({",
+                  "    url: base + \"/api/tournaments/\" + tid + \"/teams\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"Team \" + i }) }",
+                  "  }, (err, res) => { if (err || res.code !== 201) console.log(\"Add team \" + i + \" failed\", err || res.code); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Has 8 teams\", () => pm.expect(pm.response.json().length).to.eql(8));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing config is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{groupsId}}/fixtures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong group count is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{groupsId}}/fixtures",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numberOfGroups\": 3,\n  \"teamsPerGroup\": 4,\n  \"qualifyingTeamsPerGroup\": 2,\n  \"doubleRoundRobin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Generate 2 groups of 4 (single)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tournaments/{{groupsId}}/fixtures",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numberOfGroups\": 2,\n  \"teamsPerGroup\": 4,\n  \"qualifyingTeamsPerGroup\": 2,\n  \"doubleRoundRobin\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const matches = pm.response.json();",
+                  "pm.test(\"12 matches (6 per group)\", () => pm.expect(matches.length).to.eql(12));",
+                  "pm.test(\"3 rounds\", () => pm.expect(Math.max(...matches.map(m => m.round))).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+  "name": "6 - Live scoring",
+  "item": [
+    {
+      "name": "Register referee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Referee One\",\n  \"email\": \"{{refEmail}}\",\n  \"password\": \"{{password}}\",\n  \"role\": \"REFEREE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"refEmail\", \"referee@tournament.local\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200, 201, or already exists (400/409)\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 409]));",
+              "if (pm.response.code === 200 || pm.response.code === 201) {",
+              "  const j = pm.response.json();",
+              "  const id = j.id || j.userId || (j.user && j.user.id);",
+              "  if (id) pm.collectionVariables.set(\"refereeId\", id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login referee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{refEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get(\"refEmail\")) {",
+              "  pm.collectionVariables.set(\"refEmail\", \"referee@tournament.local\");",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "const token = j.token || j.accessToken || j.jwt || j.access_token;",
+              "pm.test(\"Got a token\", () => pm.expect(token).to.be.a(\"string\"));",
+              "pm.collectionVariables.set(\"refToken\", token);",
+              "const id = j.id || j.userId || (j.user && j.user.id);",
+              "if (id) pm.collectionVariables.set(\"refereeId\", id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pick a match from the league (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/tournaments/{{leagueId}}/matches"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const ms = pm.response.json();",
+              "pm.test(\"Has matches\", () => pm.expect(ms.length).to.be.above(1));",
+              "const m = ms[0];",
+              "pm.collectionVariables.set(\"matchId\", m.id);",
+              "pm.collectionVariables.set(\"homeTeamId\", m.homeTeamId);",
+              "pm.collectionVariables.set(\"awayTeamId\", m.awayTeamId);",
+              "const m2 = ms.find(x => x.id !== m.id);",
+              "pm.collectionVariables.set(\"match2Id\", m2.id);",
+              "const all = new Set(); ms.forEach(x => { all.add(x.homeTeamId); all.add(x.awayTeamId); });",
+              "const other = [...all].find(id => id !== m.homeTeamId && id !== m.awayTeamId);",
+              "pm.collectionVariables.set(\"otherTeamId\", other);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create another sport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/sports",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sportName\": \"Other sport {{runId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"otherSportId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add scoring type to the other sport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/sports/{{sportId}}/scoring-types",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Point\",\n  \"points\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"otherScoringTypeId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign referee: other organizer is rejected",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{org2Token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/referee",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refereeId\": \"{{refereeId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign referee: non-referee user is rejected",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/referee",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refereeId\": \"{{org2Id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign referee: unknown user is rejected",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/referee",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refereeId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assign referee",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/referee",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refereeId\": \"{{refereeId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score before the match is live is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{homeTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\",\n  \"matchMinute\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finish before start is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/finish"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start: stranger is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{org2Token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/start"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start: no login is rejected",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/start"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is one of [401, 403]\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start match as referee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/start"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"LIVE\", () => pm.expect(pm.response.json().status).to.eql(\"LIVE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start again is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/start"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Home scores (1-0)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{homeTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\",\n  \"matchMinute\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"1:0\", () => { const m = pm.response.json(); pm.expect(m.homeScore).to.eql(1); pm.expect(m.awayScore).to.eql(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Home scores again (2-0)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{homeTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\",\n  \"matchMinute\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"2:0\", () => pm.expect(pm.response.json().homeScore).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Away scores (2-1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{awayTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\",\n  \"matchMinute\": 55\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"2:1\", () => { const m = pm.response.json(); pm.expect(m.homeScore).to.eql(2); pm.expect(m.awayScore).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score: team from another match is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{otherTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score: scoring type of another sport is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{homeTeamId}}\",\n  \"scoringTypeId\": \"{{otherScoringTypeId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score: missing fields are rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score: stranger is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{org2Token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{homeTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\",\n  \"matchMinute\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeline has 3 events (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/events"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "const ev = pm.response.json();",
+              "pm.test(\"3 events\", () => pm.expect(ev.length).to.eql(3));",
+              "pm.test(\"Last event is the away goal\", () => pm.expect(ev[2].teamId).to.eql(pm.collectionVariables.get(\"awayTeamId\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo the last score (2-0)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score/last"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"2:0\", () => { const m = pm.response.json(); pm.expect(m.homeScore).to.eql(2); pm.expect(m.awayScore).to.eql(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Timeline has 2 events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/events"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"2 events\", () => pm.expect(pm.response.json().length).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public match view shows live 2-0",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"LIVE 2:0\", () => { const m = pm.response.json(); pm.expect(m.status).to.eql(\"LIVE\"); pm.expect(m.homeScore).to.eql(2); pm.expect(m.awayScore).to.eql(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finish match as referee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/finish"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"FINISHED\", () => pm.expect(pm.response.json().status).to.eql(\"FINISHED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Finish again is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/finish"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Score after finish is rejected",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"teamId\": \"{{homeTeamId}}\",\n  \"scoringTypeId\": \"{{scoringTypeId}}\",\n  \"matchMinute\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo after finish is rejected",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{matchId}}/score/last"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Organizer can start another match",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{match2Id}}/start"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"LIVE\", () => pm.expect(pm.response.json().status).to.eql(\"LIVE\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Undo with no scores is rejected",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{orgToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/matches/{{match2Id}}/score/last"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown match is a 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/matches/00000000-0000-0000-0000-000000000001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+  ]
+}
