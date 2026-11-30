@@ -21,7 +21,7 @@ public class FixtureController {
 
     @PostMapping("/fixtures")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public List<MatchResponseDTO> generate(@PathVariable UUID tournamentId,
                                            @Valid @RequestBody(required = false) GenerateFixturesRequestDTO request,
                                            Authentication authentication) {

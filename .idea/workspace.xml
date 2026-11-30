@@ -4,7 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="b72c531b-37db-44fd-b9f3-d4cd98e7f80c" name="Changes" comment="" />
+    <list default="true" id="b72c531b-37db-44fd-b9f3-d4cd98e7f80c" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/fixture/FixtureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/fixture/FixtureController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/match/MatchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/match/MatchController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/sport/SportController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/sport/SportController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/team/TeamController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/team/TeamController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/tournament/TournamentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/tournament/TournamentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/resources/application.properties" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -43,61 +52,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.8296873176707051" />
-      <entry key="MS500" value="4.603710409714823" />
-      <entry key="S2" value="13.8475611760736" />
-      <entry key="S5" value="25.596743056291803" />
-      <entry key="S10" value="35.27856502785201" />
-      <entry key="S30" value="46.320549489356736" />
-      <entry key="S60" value="50.37276666690142" />
-      <entry key="M2" value="53.072140096684315" />
-      <entry key="M5" value="55.22950333692645" />
-      <entry key="M10" value="56.27032761202247" />
-      <entry key="M15" value="56.81012744560238" />
-      <entry key="M30" value="58.14883137324318" />
-      <entry key="H1" value="63.01927104899502" />
-      <entry key="H2" value="73.08762750249073" />
-      <entry key="H4" value="84.03281463562472" />
-      <entry key="D1" value="99.06947342230823" />
-      <entry key="W1" value="102.41605395548973" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000000000002" />
+      <entry key="S2" value="1.0001085389140567" />
+      <entry key="S5" value="1.0259557862394515" />
+      <entry key="S10" value="1.1611079955792216" />
+      <entry key="S30" value="1.5444043809159258" />
+      <entry key="S60" value="1.808390385689825" />
+      <entry key="M2" value="3.915810645261998" />
+      <entry key="M5" value="26.671804924174968" />
+      <entry key="M10" value="62.78948983732194" />
+      <entry key="M15" value="84.65055104420989" />
+      <entry key="M30" value="115.2244510265077" />
+      <entry key="H1" value="138.20505257020767" />
+      <entry key="H2" value="158.43007454636282" />
+      <entry key="H4" value="175.13472029787752" />
+      <entry key="D1" value="195.79725741119432" />
+      <entry key="W1" value="200.23049305640043" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="3.561837500209895E-192" />
-      <entry key="S30" value="2.024107522640819E-64" />
-      <entry key="S60" value="2.305953752092756E-32" />
-      <entry key="M2" value="3.1743075551069033E-16" />
-      <entry key="M5" value="1.7782539618442572E-6" />
-      <entry key="M10" value="0.0032954288162847763" />
-      <entry key="M15" value="0.0425658937182548" />
-      <entry key="M30" value="0.6754191444251163" />
-      <entry key="H1" value="3.3553969501286915" />
-      <entry key="H2" value="8.149158604712172" />
-      <entry key="H4" value="12.988448300353967" />
-      <entry key="D1" value="19.36538218896442" />
-      <entry key="W1" value="20.757819770051736" />
+      <entry key="MS500" value="1.280380203840635E-298" />
+      <entry key="S2" value="3.363835408234224E-75" />
+      <entry key="S5" value="1.6245530396202306E-30" />
+      <entry key="S10" value="1.274579560486391E-15" />
+      <entry key="S30" value="1.0860917069997293E-5" />
+      <entry key="S60" value="0.0034291305753072526" />
+      <entry key="M2" value="0.06906007762019119" />
+      <entry key="M5" value="0.4874273625439323" />
+      <entry key="M10" value="0.9764875994604438" />
+      <entry key="M15" value="1.2575531051863378" />
+      <entry key="M30" value="2.0547862658164266" />
+      <entry key="H1" value="4.614553237690275" />
+      <entry key="H2" value="9.383545072304175" />
+      <entry key="H4" value="14.401730860641408" />
+      <entry key="D1" value="21.22208897878587" />
+      <entry key="W1" value="22.73591774732548" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.7811299640496292" />
-      <entry key="MS500" value="4.569010106718569" />
-      <entry key="S2" value="13.824163906608876" />
-      <entry key="S5" value="25.579367663175628" />
-      <entry key="S10" value="35.26595836245776" />
-      <entry key="S30" value="46.311708795699346" />
-      <entry key="S60" value="50.360995717939346" />
-      <entry key="M2" value="53.05958603651051" />
-      <entry key="M5" value="55.2210026998286" />
-      <entry key="M10" value="56.26838378421931" />
-      <entry key="M15" value="56.84879717407757" />
-      <entry key="M30" value="58.821155631404885" />
-      <entry key="H1" value="66.37042105567498" />
-      <entry key="H2" value="81.23193949742992" />
-      <entry key="H4" value="97.01738670229155" />
-      <entry key="D1" value="118.43388048134753" />
-      <entry key="W1" value="123.17372400987146" />
+      <entry key="MS100" value="0.2606164402102803" />
+      <entry key="MS500" value="0.7641882603825835" />
+      <entry key="S2" value="0.9350733581069912" />
+      <entry key="S5" value="0.9983973105652332" />
+      <entry key="S10" value="1.1445448047213094" />
+      <entry key="S30" value="1.5363086254256806" />
+      <entry key="S60" value="1.807035524864613" />
+      <entry key="M2" value="3.981472824899683" />
+      <entry key="M5" value="27.15492708711009" />
+      <entry key="M10" value="63.761447428698474" />
+      <entry key="M15" value="85.90400815881391" />
+      <entry key="M30" value="117.27574085919426" />
+      <entry key="H1" value="142.81530058079775" />
+      <entry key="H2" value="167.8087858772903" />
+      <entry key="H4" value="189.53254099459267" />
+      <entry key="D1" value="217.01834539493373" />
+      <entry key="W1" value="222.96625656483735" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -112,30 +121,41 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "Application.TournamentManagementSystemApplication.executor": "Run",
-    "JUnit.RoundRobinGeneratorTest.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "Spring Boot.TournamentManagementSystemApplication.executor": "Run",
-    "git-widget-placeholder": "main",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/GRIGS/Documents/diploma-project",
-    "node.js.detected.package.eslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.0",
-    "settings.editor.selected.configurable": "MavenSettings"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;Application.TournamentManagementSystemApplication.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.RoundRobinGeneratorTest.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;Spring Boot.TournamentManagementSystemApplication.executor&quot;: &quot;Run&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/tsvetanzlatev/diploma-project&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_interpreter_path&quot;: &quot;/Users/tsvetanzlatev/Library/Application Support/JetBrains/IntelliJIdea2026.3/node/versions/26.13.1/bin/node&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;MavenSettings&quot;
   }
-}]]></component>
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/frontend" />
+    </key>
+  </component>
   <component name="RunManager" selected="Spring Boot.TournamentManagementSystemApplication">
     <configuration name="TournamentManagementSystemApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.zlatev.tournament_management_system.TournamentManagementSystemApplication" />

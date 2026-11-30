@@ -35,13 +35,13 @@ public class SportController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public SportResponseDTO createSport(@Valid @RequestBody CreateSportRequestDTO request) {
         return sportService.createSport(request);
     }
 
     @PutMapping("/{sportId}")
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public SportResponseDTO updateSport(@PathVariable UUID sportId,
                                         @Valid @RequestBody CreateSportRequestDTO request) {
         return sportService.updateSport(sportId, request);
@@ -49,7 +49,7 @@ public class SportController {
 
     @DeleteMapping("/{sportId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public void deleteSport(@PathVariable UUID sportId) {
         sportService.deleteSport(sportId);
     }
@@ -63,7 +63,7 @@ public class SportController {
 
     @PostMapping("/{sportId}/scoring-types")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public ScoringTypeResponseDTO addScoringType(@PathVariable UUID sportId,
                                                  @Valid @RequestBody CreateScoringTypeDTO request) {
         return sportService.addScoringType(sportId, request);

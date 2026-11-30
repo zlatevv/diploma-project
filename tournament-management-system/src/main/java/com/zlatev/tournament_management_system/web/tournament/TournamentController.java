@@ -31,14 +31,14 @@ public class TournamentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public TournamentResponseDTO create(@Valid @RequestBody CreateTournamentRequestDTO request,
                                         Authentication authentication) {
         return tournamentService.createTournament(request, authentication.getName());
     }
 
     @PutMapping("/{tournamentId}")
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public TournamentResponseDTO update(@PathVariable UUID tournamentId,
                                         @Valid @RequestBody CreateTournamentRequestDTO request,
                                         Authentication authentication) {
@@ -47,7 +47,7 @@ public class TournamentController {
 
     @DeleteMapping("/{tournamentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public void delete(@PathVariable UUID tournamentId, Authentication authentication) {
         tournamentService.deleteTournament(tournamentId, authentication.getName());
     }

@@ -26,7 +26,7 @@ public class TeamController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public TeamResponseDTO addTeam(@PathVariable UUID tournamentId,
                                    @Valid @RequestBody CreateTeamRequestDTO request,
                                    Authentication authentication) {
@@ -35,7 +35,7 @@ public class TeamController {
 
     @DeleteMapping("/{teamId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public void removeTeam(@PathVariable UUID tournamentId, @PathVariable UUID teamId,
                            Authentication authentication) {
         teamService.removeTeam(tournamentId, teamId, authentication.getName());

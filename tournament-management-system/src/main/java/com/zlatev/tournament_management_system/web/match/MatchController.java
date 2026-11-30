@@ -28,7 +28,7 @@ public class MatchController {
     }
 
     @PutMapping("/{matchId}/referee")
-    @PreAuthorize("hasRole('ORGANIZER')")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public MatchResponseDTO assignReferee(@PathVariable UUID matchId,
                                           @Valid @RequestBody AssignRefereeRequestDTO request,
                                           Authentication authentication) {
@@ -36,19 +36,19 @@ public class MatchController {
     }
 
     @PostMapping("/{matchId}/start")
-    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER')")
+    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER', 'ADMIN')")
     public MatchResponseDTO start(@PathVariable UUID matchId, Authentication authentication) {
         return matchService.startMatch(matchId, authentication.getName());
     }
 
     @PostMapping("/{matchId}/finish")
-    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER')")
+    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER', 'ADMIN')")
     public MatchResponseDTO finish(@PathVariable UUID matchId, Authentication authentication) {
         return matchService.endMatch(matchId, authentication.getName());
     }
 
     @PostMapping("/{matchId}/score")
-    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER')")
+    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER', 'ADMIN')")
     public MatchResponseDTO addScore(@PathVariable UUID matchId,
                                      @Valid @RequestBody AddScoreRequestDTO request,
                                      Authentication authentication) {
@@ -56,7 +56,7 @@ public class MatchController {
     }
 
     @DeleteMapping("/{matchId}/score/last")
-    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER')")
+    @PreAuthorize("hasAnyRole('REFEREE', 'ORGANIZER', 'ADMIN')")
     public MatchResponseDTO undoLastScore(@PathVariable UUID matchId, Authentication authentication) {
         return matchScoringService.undoLastScore(matchId, authentication.getName());
     }
