@@ -29,7 +29,7 @@ export default function CreateTournamentModal({ open, onClose, onCreated }) {
       onClose();
       onCreated(t);
     } catch (err) {
-      notifyError(err, { 403: 'Only organizers can create tournaments.' });
+      notifyError(err, { 403: 'Only organizers and admins can create tournaments.' });
     } finally {
       setBusy(false);
     }

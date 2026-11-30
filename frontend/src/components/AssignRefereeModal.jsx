@@ -27,7 +27,7 @@ export default function AssignRefereeModal({ match, onClose, onDone }) {
       onClose();
       onDone();
     } catch (err) {
-      notifyError(err, { 400: 'That user is not a referee.', 403: 'Only the owning organizer can assign referees.', 404: 'No user found with that ID.' });
+      notifyError(err, { 400: 'That user is not a referee.', 403: 'Only the owning organizer or an admin can assign referees.', 404: 'No user found with that ID.' });
     } finally {
       setBusy(false);
     }
