@@ -33,7 +33,7 @@ public class TournamentController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public TournamentResponseDTO create(@Valid @RequestBody CreateTournamentRequestDTO request,
-                                        Authentication authentication) {
+            Authentication authentication) {
         return tournamentService.createTournament(request, authentication.getName());
     }
 

@@ -1,7 +1,7 @@
 package com.zlatev.tournament_management_system.scheduler.knockout;
 
 import com.zlatev.tournament_management_system.entity.model.fixture.Fixture;
-import com.zlatev.tournament_management_system.entity.model.team.Team;
+import com.zlatev.tournament_management_system.entity.model.participant.TournamentParticipant;
 import com.zlatev.tournament_management_system.exception.tournament.InvalidNumberOfTeamsException;
 import com.zlatev.tournament_management_system.scheduler.Generator;
 
@@ -11,43 +11,54 @@ import java.util.List;
 import java.util.Random;
 
 public class KnockoutGenerator implements Generator {
+
     private final Random random = new Random();
 
-
     @Override
-    public List<Fixture> generate(List<Team> teams) {
-        List<Team> list = new ArrayList<>(teams);
+    public List<Fixture> generate(
+            List<TournamentParticipant> participants) {
+
+        List<TournamentParticipant> list =
+                new ArrayList<>(participants);
+
         List<Fixture> fixtures = new ArrayList<>();
 
         int n = list.size();
 
         if (!isPowerOfTwo(n)) {
-            throw new InvalidNumberOfTeamsException("Teams need to be 2, 4, 8 etc...");
+            throw new InvalidNumberOfTeamsException(
+                    "Number of participants must be 2, 4, 8, 16, etc."
+            );
         }
 
         Collections.shuffle(list);
 
         while (!list.isEmpty()) {
-            int homeTeamIndex = random.nextInt(list.size());
-            int awayTeamIndex = random.nextInt(list.size());
 
-            if (homeTeamIndex == awayTeamIndex) {
+            int firstIndex = random.nextInt(list.size());
+            int secondIndex = random.nextInt(list.size());
+
+            if (firstIndex == secondIndex) {
                 continue;
             }
 
-            Team homeTeam = list.get(homeTeamIndex);
-            Team awayTeam = list.get(awayTeamIndex);
+            TournamentParticipant participantOne = list.get(firstIndex);
+            TournamentParticipant participantTwo = list.get(secondIndex);
 
-            Fixture fixture = new Fixture(null, homeTeam, awayTeam, null);
+            fixtures.add(new Fixture(
+                    null,
+                    participantOne,
+                    participantTwo,
+                    null
+            ));
 
-            int firstIndex = Math.min(homeTeamIndex, awayTeamIndex);
-            int secondIndex = Math.max(homeTeamIndex, awayTeamIndex);
+            int lowerIndex = Math.min(firstIndex, secondIndex);
+            int higherIndex = Math.max(firstIndex, secondIndex);
 
-            list.remove(secondIndex);
-            list.remove(firstIndex);
-
-            fixtures.add(fixture);
+            list.remove(higherIndex);
+            list.remove(lowerIndex);
         }
+
         return fixtures;
     }
 

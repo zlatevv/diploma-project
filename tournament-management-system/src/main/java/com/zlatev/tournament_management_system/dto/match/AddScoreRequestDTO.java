@@ -6,7 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.util.UUID;
 
 public record AddScoreRequestDTO(
-        @NotNull UUID teamId,
+        @NotNull UUID participantId,
         @NotNull UUID scoringTypeId,
-        @PositiveOrZero Integer matchMinute)
-{}
+        @PositiveOrZero Integer matchMinute
+) {}

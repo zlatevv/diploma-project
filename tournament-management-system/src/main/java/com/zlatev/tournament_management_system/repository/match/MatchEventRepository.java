@@ -13,7 +13,13 @@ import java.util.UUID;
 
 @Repository
 public interface MatchEventRepository extends JpaRepository<MatchEvent, UUID> {
-    @EntityGraph(attributePaths = {"team", "scoringType"})
+
+    @EntityGraph(attributePaths = {
+            "participant",
+            "participant.team",
+            "participant.athlete",
+            "scoringType"
+    })
     List<MatchEvent> findByMatchIdOrderByCreatedAtAsc(UUID matchId);
 
     Optional<MatchEvent> findTopByMatchIdOrderByCreatedAtDesc(UUID matchId);
@@ -21,7 +27,11 @@ public interface MatchEventRepository extends JpaRepository<MatchEvent, UUID> {
     @Query("""
             select coalesce(sum(e.scoringType.points), 0)
             from MatchEvent e
-            where e.match.id = :matchId and e.team.id = :teamId
+            where e.match.id = :matchId
+              and e.participant.id = :participantId
             """)
-    int sumPoints(@Param("matchId") UUID matchId, @Param("teamId") UUID teamId);
+    int sumPoints(
+            @Param("matchId") UUID matchId,
+            @Param("participantId") UUID participantId
+    );
 }

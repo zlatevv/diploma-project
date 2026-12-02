@@ -5,12 +5,50 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b72c531b-37db-44fd-b9f3-d4cd98e7f80c" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/participant/ParticipantResponseDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/participant/RegisterParticipantRequestDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/enums/athlete/AthleteGender.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/enums/match/MatchFormat.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/enums/participant/ParticipantType.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/enums/restrictions/DrawResolution.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/enums/restrictions/ResultDirection.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/athlete/Athlete.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/participant/TournamentParticipant.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/team/TeamMember.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/tournament/TournamentRules.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/exception/participant/ParticipantNotInMatchException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/mapper/participant/ParticipantMapper.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/athlete/AthleteRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/participant/TournamentParticipantRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/tournament/TournamentRuleRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/participant/ParticipantService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/participant/ParticipantController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/fixture/FixtureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/fixture/FixtureController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/match/MatchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/match/MatchController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/sport/SportController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/sport/SportController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/team/TeamController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/team/TeamController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/fixture/GenerateFixturesRequestDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/fixture/GenerateFixturesRequestDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/match/AddScoreRequestDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/match/AddScoreRequestDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/match/MatchEventResponseDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/match/MatchEventResponseDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/match/MatchResponseDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/dto/match/MatchResponseDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/enums/sport/SportType.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/fixture/Fixture.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/fixture/Fixture.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/group/Group.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/group/Group.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/match/Match.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/match/Match.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/match/MatchEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/match/MatchEvent.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/sport/Sport.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/sport/Sport.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/team/Team.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/team/Team.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/tournament/Tournament.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/entity/model/tournament/Tournament.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/mapper/match/MatchMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/mapper/match/MatchMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/match/MatchEventRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/match/MatchEventRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/team/TeamRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/repository/team/TeamRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/Generator.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/Generator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/groupplayoff/GroupsPlayoffConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/groupplayoff/GroupsPlayoffConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/groupplayoff/GroupsPlayoffGenerator.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/groupplayoff/GroupsPlayoffGenerator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/knockout/KnockoutGenerator.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/knockout/KnockoutGenerator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/roundrobin/RoundRobinGenerator.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/scheduler/roundrobin/RoundRobinGenerator.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/fixture/FixtureService.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/fixture/FixtureService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/match/MatchScoringService.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/match/MatchScoringService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/team/TeamService.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/team/TeamService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/tournament/TournamentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/service/tournament/TournamentService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/tournament/TournamentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/tournament/TournamentController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/resources/application.properties" afterDir="false" />
     </list>
@@ -22,12 +60,13 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Enum" />
-        <option value="Interface" />
         <option value="AnnotationType" />
-        <option value="Exception" />
+        <option value="Enum" />
+        <option value="package-info" />
+        <option value="Interface" />
         <option value="Record" />
         <option value="Class" />
+        <option value="Exception" />
       </list>
     </option>
   </component>
@@ -52,61 +91,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000000000002" />
-      <entry key="S2" value="1.0001085389140567" />
-      <entry key="S5" value="1.0259557862394515" />
-      <entry key="S10" value="1.1611079955792216" />
-      <entry key="S30" value="1.5444043809159258" />
-      <entry key="S60" value="1.808390385689825" />
-      <entry key="M2" value="3.915810645261998" />
-      <entry key="M5" value="26.671804924174968" />
-      <entry key="M10" value="62.78948983732194" />
-      <entry key="M15" value="84.65055104420989" />
-      <entry key="M30" value="115.2244510265077" />
-      <entry key="H1" value="138.20505257020767" />
-      <entry key="H2" value="158.43007454636282" />
-      <entry key="H4" value="175.13472029787752" />
-      <entry key="D1" value="195.79725741119432" />
-      <entry key="W1" value="200.23049305640043" />
+      <entry key="MS100" value="1.0000159536206628" />
+      <entry key="MS500" value="1.1864303439526758" />
+      <entry key="S2" value="2.1574393192959613" />
+      <entry key="S5" value="2.8871488302566526" />
+      <entry key="S10" value="3.341832972739678" />
+      <entry key="S30" value="4.146657007634513" />
+      <entry key="S60" value="5.150323714123623" />
+      <entry key="M2" value="6.397153527724022" />
+      <entry key="M5" value="7.889279076370766" />
+      <entry key="M10" value="10.880209008867135" />
+      <entry key="M15" value="15.184421871969676" />
+      <entry key="M30" value="31.67146301625358" />
+      <entry key="H1" value="78.64859111171013" />
+      <entry key="H2" value="163.19595274756676" />
+      <entry key="H4" value="254.32745529590713" />
+      <entry key="D1" value="384.6286751709562" />
+      <entry key="W1" value="414.70752541019834" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.280380203840635E-298" />
-      <entry key="S2" value="3.363835408234224E-75" />
-      <entry key="S5" value="1.6245530396202306E-30" />
-      <entry key="S10" value="1.274579560486391E-15" />
-      <entry key="S30" value="1.0860917069997293E-5" />
-      <entry key="S60" value="0.0034291305753072526" />
-      <entry key="M2" value="0.06906007762019119" />
-      <entry key="M5" value="0.4874273625439323" />
-      <entry key="M10" value="0.9764875994604438" />
-      <entry key="M15" value="1.2575531051863378" />
-      <entry key="M30" value="2.0547862658164266" />
-      <entry key="H1" value="4.614553237690275" />
-      <entry key="H2" value="9.383545072304175" />
-      <entry key="H4" value="14.401730860641408" />
-      <entry key="D1" value="21.22208897878587" />
-      <entry key="W1" value="22.73591774732548" />
+      <entry key="MS100" value="1.9212677145319647E-27" />
+      <entry key="MS500" value="4.536465129862673E-6" />
+      <entry key="S2" value="0.04615081778115639" />
+      <entry key="S5" value="0.29246873910904664" />
+      <entry key="S10" value="0.5628501996844019" />
+      <entry key="S30" value="1.2564515961496419" />
+      <entry key="S60" value="1.8606591350721258" />
+      <entry key="M2" value="2.4604673660123386" />
+      <entry key="M5" value="3.201818660505982" />
+      <entry key="M10" value="4.2859818506244" />
+      <entry key="M15" value="5.687882391265583" />
+      <entry key="M30" value="9.696253429354655" />
+      <entry key="H1" value="15.768797960552645" />
+      <entry key="H2" value="24.228253992388016" />
+      <entry key="H4" value="33.982406507145015" />
+      <entry key="D1" value="50.159443400072995" />
+      <entry key="W1" value="54.26412049467111" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.2606164402102803" />
-      <entry key="MS500" value="0.7641882603825835" />
-      <entry key="S2" value="0.9350733581069912" />
-      <entry key="S5" value="0.9983973105652332" />
-      <entry key="S10" value="1.1445448047213094" />
-      <entry key="S30" value="1.5363086254256806" />
-      <entry key="S60" value="1.807035524864613" />
-      <entry key="M2" value="3.981472824899683" />
-      <entry key="M5" value="27.15492708711009" />
-      <entry key="M10" value="63.761447428698474" />
-      <entry key="M15" value="85.90400815881391" />
-      <entry key="M30" value="117.27574085919426" />
-      <entry key="H1" value="142.81530058079775" />
-      <entry key="H2" value="167.8087858772903" />
-      <entry key="H4" value="189.53254099459267" />
-      <entry key="D1" value="217.01834539493373" />
-      <entry key="W1" value="222.96625656483735" />
+      <entry key="MS100" value="0.0020686339923080958" />
+      <entry key="MS500" value="0.3834749475575609" />
+      <entry key="S2" value="1.6616711989030808" />
+      <entry key="S5" value="2.8388748455993076" />
+      <entry key="S10" value="3.689699019095287" />
+      <entry key="S30" value="5.287547899010165" />
+      <entry key="S60" value="6.920707479038246" />
+      <entry key="M2" value="8.78983441849321" />
+      <entry key="M5" value="11.052050764239219" />
+      <entry key="M10" value="15.141745256755957" />
+      <entry key="M15" value="20.85282343436377" />
+      <entry key="M30" value="41.352752814002855" />
+      <entry key="H1" value="94.4041994785707" />
+      <entry key="H2" value="187.41275664434468" />
+      <entry key="H4" value="288.30117049329397" />
+      <entry key="D1" value="434.78583235446274" />
+      <entry key="W1" value="468.97128868842987" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -121,33 +160,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;Application.TournamentManagementSystemApplication.executor&quot;: &quot;Run&quot;,
-    &quot;JUnit.RoundRobinGeneratorTest.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;Spring Boot.TournamentManagementSystemApplication.executor&quot;: &quot;Run&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/tsvetanzlatev/diploma-project&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_interpreter_path&quot;: &quot;/Users/tsvetanzlatev/Library/Application Support/JetBrains/IntelliJIdea2026.3/node/versions/26.13.1/bin/node&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;MavenSettings&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "Application.TournamentManagementSystemApplication.executor": "Run",
+    "JUnit.RoundRobinGeneratorTest.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.TournamentManagementSystemApplication.executor": "Run",
+    "git-widget-placeholder": "develop",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/tsvetanzlatev/diploma-project",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_interpreter_path": "/Users/tsvetanzlatev/Library/Application Support/JetBrains/IntelliJIdea2026.3/node/versions/26.13.1/bin/node",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "MavenSettings"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$" />

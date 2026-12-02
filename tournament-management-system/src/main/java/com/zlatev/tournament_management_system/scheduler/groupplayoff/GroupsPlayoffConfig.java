@@ -4,8 +4,8 @@ import com.zlatev.tournament_management_system.entity.model.tournament.Tournamen
 
 public record GroupsPlayoffConfig(
         int numberOfGroups,
-        int qualifyingTeamsPerGroup,
-        int teamsPerGroup,
-        boolean teamsPlayEachOtherTwice,
+        int qualifyingParticipantsPerGroup,
+        int participantsPerGroup,
+        boolean participantsPlayEachOtherTwice,
         Tournament tournament
 ) {}

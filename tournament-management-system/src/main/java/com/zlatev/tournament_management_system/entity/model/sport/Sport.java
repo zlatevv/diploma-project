@@ -1,5 +1,7 @@
 package com.zlatev.tournament_management_system.entity.model.sport;
 
+import com.zlatev.tournament_management_system.entity.enums.match.MatchFormat;
+import com.zlatev.tournament_management_system.entity.enums.restrictions.ResultDirection;
 import com.zlatev.tournament_management_system.entity.model.scoring.ScoringType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -27,4 +29,11 @@ public class Sport {
 
     @OneToMany(mappedBy = "sport", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ScoringType> scoringTypes = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MatchFormat matchFormat;
+
+    @Enumerated(EnumType.STRING)
+    private ResultDirection resultDirection;
 }

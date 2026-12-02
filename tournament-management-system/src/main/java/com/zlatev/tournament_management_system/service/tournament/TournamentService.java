@@ -1,7 +1,9 @@
+
 package com.zlatev.tournament_management_system.service.tournament;
 
 import com.zlatev.tournament_management_system.dto.tournament.CreateTournamentRequestDTO;
 import com.zlatev.tournament_management_system.dto.tournament.TournamentResponseDTO;
+import com.zlatev.tournament_management_system.entity.enums.participant.ParticipantType;
 import com.zlatev.tournament_management_system.entity.enums.tournament.TournamentStatus;
 import com.zlatev.tournament_management_system.entity.model.sport.Sport;
 import com.zlatev.tournament_management_system.entity.model.tournament.Tournament;
@@ -13,9 +15,9 @@ import com.zlatev.tournament_management_system.exception.tournament.TournamentNo
 import com.zlatev.tournament_management_system.exception.user.UserNotFoundException;
 import com.zlatev.tournament_management_system.mapper.tournament.TournamentMapper;
 import com.zlatev.tournament_management_system.repository.sport.SportRepository;
-import com.zlatev.tournament_management_system.repository.team.TeamRepository;
 import com.zlatev.tournament_management_system.repository.tournament.TournamentRepository;
 import com.zlatev.tournament_management_system.repository.user.UserRepository;
+import com.zlatev.tournament_management_system.repository.participant.TournamentParticipantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -28,8 +30,9 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class TournamentService {
+
     private final TournamentRepository tournamentRepository;
-    private final TeamRepository teamRepository;
+    private final TournamentParticipantRepository tournamentParticipantRepository;
     private final SportRepository sportRepository;
     private final UserRepository userRepository;
 
@@ -38,10 +41,14 @@ public class TournamentService {
     public TournamentResponseDTO createTournament(CreateTournamentRequestDTO dto, String email) {
         Sport sport = sportRepository.findById(dto.sportId())
                 .orElseThrow(() -> new SportDoesNotExistException("Sport does not exist!"));
-        User organizer = userRepository.findByEmail(email)
+
+        User creator = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UserNotFoundException("User not found!"));
 
-        Tournament saved = tournamentRepository.save(TournamentMapper.toTournament(dto, sport, organizer));
+        Tournament saved = tournamentRepository.save(
+                TournamentMapper.toTournament(dto, sport, creator)
+        );
+
         return TournamentMapper.toResponse(saved, 0);
     }
 
@@ -49,7 +56,13 @@ public class TournamentService {
     @Cacheable("tournaments")
     public List<TournamentResponseDTO> getAllTournaments() {
         return tournamentRepository.findAll().stream()
-                .map(t -> TournamentMapper.toResponse(t, teamRepository.countByTournamentId(t.getId())))
+                .map(t -> TournamentMapper.toResponse(
+                        t,
+                        tournamentParticipantRepository
+                                .countByTournamentIdAndParticipantType(
+                                        t.getId(), ParticipantType.TEAM
+                                )
+                ))
                 .toList();
     }
 
@@ -58,12 +71,22 @@ public class TournamentService {
     public TournamentResponseDTO getTournamentById(UUID tournamentId) {
         Tournament t = tournamentRepository.findById(tournamentId)
                 .orElseThrow(() -> new TournamentNotFoundException("Tournament does not exist!"));
-        return TournamentMapper.toResponse(t, teamRepository.countByTournamentId(tournamentId));
+
+        int teamCount = tournamentParticipantRepository
+                .countByTournamentIdAndParticipantType(
+                        tournamentId, ParticipantType.TEAM
+                );
+
+        return TournamentMapper.toResponse(t, teamCount);
     }
 
     @Transactional
     @CacheEvict(value = {"tournaments", "tournament"}, allEntries = true)
-    public TournamentResponseDTO updateTournament(UUID tournamentId, CreateTournamentRequestDTO dto, String username) {
+    public TournamentResponseDTO updateTournament(
+            UUID tournamentId,
+            CreateTournamentRequestDTO dto,
+            String username
+    ) {
         Tournament tournament = findOwnedDraftTournament(tournamentId, username);
 
         Sport sport = sportRepository.findById(dto.sportId())
@@ -74,14 +97,31 @@ public class TournamentService {
         tournament.setSport(sport);
 
         Tournament saved = tournamentRepository.save(tournament);
-        return TournamentMapper.toResponse(saved, teamRepository.countByTournamentId(tournamentId));
+
+        int teamCount = tournamentParticipantRepository
+                .countByTournamentIdAndParticipantType(
+                        tournamentId, ParticipantType.TEAM
+                );
+
+        return TournamentMapper.toResponse(saved, teamCount);
     }
 
     @Transactional
     @CacheEvict(value = {"tournaments", "tournament", "tournamentTeams"}, allEntries = true)
     public void deleteTournament(UUID tournamentId, String username) {
         Tournament tournament = findOwnedDraftTournament(tournamentId, username);
-        teamRepository.deleteByTournamentId(tournamentId);
+
+        tournamentParticipantRepository
+                .deleteByTournamentIdAndParticipantType(
+                        tournamentId, ParticipantType.TEAM
+                );
+
+        // Also remove individual registrations, if any.
+        tournamentParticipantRepository
+                .deleteByTournamentIdAndParticipantType(
+                        tournamentId, ParticipantType.INDIVIDUAL
+                );
+
         tournamentRepository.delete(tournament);
     }
 
@@ -90,11 +130,21 @@ public class TournamentService {
                 .orElseThrow(() -> new TournamentNotFoundException("Tournament does not exist!"));
 
         if (!tournament.getOrganizer().getEmail().equals(email)) {
-            throw new NotTournamentOwnerException("You are not the organizer of this tournament!");
+            throw new NotTournamentOwnerException(
+                    "You are not the organizer of this tournament!"
+            );
         }
+
         if (tournament.getStatus() != TournamentStatus.DRAFT) {
-            throw new TournamentNotEditableException("Tournament can only be changed while in DRAFT!");
+            throw new TournamentNotEditableException(
+                    "Tournament can only be changed while in DRAFT!"
+            );
         }
+
         return tournament;
+    }
+
+    public boolean tournamentExists(UUID tournamentId) {
+        return tournamentRepository.existsById(tournamentId);
     }
 }

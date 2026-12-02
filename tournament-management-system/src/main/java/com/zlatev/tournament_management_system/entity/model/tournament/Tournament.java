@@ -1,5 +1,6 @@
 package com.zlatev.tournament_management_system.entity.model.tournament;
 
+import com.zlatev.tournament_management_system.entity.enums.restrictions.DrawResolution;
 import com.zlatev.tournament_management_system.entity.enums.tournament.TournamentFormat;
 import com.zlatev.tournament_management_system.entity.enums.tournament.TournamentStatus;
 import com.zlatev.tournament_management_system.entity.model.group.Group;
@@ -44,4 +45,9 @@ public class Tournament {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organizer_id")
     private User organizer;
+
+    @Enumerated(EnumType.STRING)
+    private DrawResolution drawResolution;
+
+    private boolean mustDetermineWinner;
 }

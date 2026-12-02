@@ -1,12 +1,13 @@
 package com.zlatev.tournament_management_system.entity.model.match;
 
+import com.zlatev.tournament_management_system.entity.model.participant.TournamentParticipant;
 import com.zlatev.tournament_management_system.entity.model.scoring.ScoringType;
-import com.zlatev.tournament_management_system.entity.model.team.Team;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
 import java.util.UUID;
+
 
 @Entity
 @Table(name = "match_event")
@@ -16,6 +17,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MatchEvent {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -25,8 +27,8 @@ public class MatchEvent {
     private Match match;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "team_id")
-    private Team team;
+    @JoinColumn(name = "participant_id")
+    private TournamentParticipant participant;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "scoring_type_id")
@@ -38,5 +40,7 @@ public class MatchEvent {
     private Instant createdAt;
 
     @PrePersist
-    void onCreate() { createdAt = Instant.now(); }
+    void onCreate() {
+        createdAt = Instant.now();
+    }
 }
