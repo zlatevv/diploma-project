@@ -77,6 +77,8 @@ public class SportService {
         }
 
         sport.setSportName(newName);
+        sport.setMatchFormat(createSportRequestDTO.matchFormat());
+        sport.setResultDirection(createSportRequestDTO.resultDirection());
 
         return SportMapper.toSportResponseDTO(sportRepository.save(sport));
     }

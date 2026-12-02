@@ -78,13 +78,38 @@ export const isPowerOfTwo = (n) => n >= 2 && (n & (n - 1)) === 0;
 
 export const teamNameMap = (teams) => Object.fromEntries(teams.map((t) => [teamId(t), t.name]));
 
-export function teamLabel(match, side, names) {
+
+export function teamLabel(match, side, names = {}) {
+  const participant = side === 'home'
+      ? match.participantOne
+      : match.participantTwo;
+
+  if (participant) {
+    if (participant.name) return participant.name;
+
+    if (participant.team?.name) return participant.team.name;
+
+    if (participant.athlete) {
+      return `${participant.athlete.firstName} ${participant.athlete.lastName}`;
+    }
+
+    if (participant.participantName) return participant.participantName;
+
+    return 'TBD';
+  }
+
   const id = side === 'home' ? match.homeTeamId : match.awayTeamId;
-  const embedded = side === 'home' ? match.homeTeamName ?? match.homeTeam?.name : match.awayTeamName ?? match.awayTeam?.name;
+
+  const embedded = side === 'home'
+      ? match.homeTeamName ?? match.homeTeam?.name
+      : match.awayTeamName ?? match.awayTeam?.name;
+
   if (embedded) return embedded;
   if (!id) return 'TBD';
+
   return names[id] ?? `Team ${shortId(id)}`;
 }
+
 
 export function computeStandings(teamIds, matches) {
   const rows = new Map();

@@ -10,7 +10,7 @@ export const authApi = {
 
 export const sportsApi = {
   list: () => api.get('/api/sports').then(d),
-  create: (sportName) => api.post('/api/sports', { sportName }).then(d),
+  create: (body) => api.post('/api/sports', body).then(d),
   scoringTypes: (sportId) => api.get(`/api/sports/${sportId}/scoring-types`).then(d),
   addScoringType: (sportId, body) => api.post(`/api/sports/${sportId}/scoring-types`, body).then(d),
 };
@@ -23,6 +23,8 @@ export const tournamentsApi = {
   addTeam: (id, name) => api.post(`/api/tournaments/${id}/teams`, { name }).then(d),
   generateFixtures: (id, body = {}) => api.post(`/api/tournaments/${id}/fixtures`, body).then(d),
   matches: (id) => api.get(`/api/tournaments/${id}/matches`).then(d),
+  removeTeam: (tournamentId, teamId) => api.delete(`/api/tournaments/${tournamentId}/teams/${teamId}`).then(d),
+  registerParticipant: (tournamentId, body) => api.post(`/api/tournaments/${tournamentId}/participants`, body).then(d),
 };
 
 export const matchesApi = {

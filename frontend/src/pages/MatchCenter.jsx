@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { matchesApi, sportsApi, tournamentsApi } from '../api/index.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AnimatedNumber, cx, EmptyState, LiveDot, Modal, PageLoader, StatusPill, TeamBadge } from '../components/ui.jsx';
-import { asList, notifyError, ownerIdOf, pick, refereeIdOf, scoringId, teamId, teamLabel, teamNameMap } from '../utils/helpers.js';
+import {asList, notifyError, ownerIdOf, pick, refereeIdOf, scoringId, teamLabel, teamNameMap,} from '../utils/helpers.js';
 import { usePolling } from '../utils/hooks.js';
 
 export default function MatchCenter() {
@@ -74,11 +74,24 @@ export default function MatchCenter() {
   const isController = !!token && (userId === refId || userId === ownerId || (role === 'REFEREE' && !refId) || (role === 'ORGANIZER' && !ownerId));
   const live = status === 'LIVE';
   const finished = status === 'FINISHED';
-  const hs = match.homeScore ?? 0;
-  const as = match.awayScore ?? 0;
+  const hs = match.participantOneScore ?? match.homeScore ?? 0;
+  const as = match.participantTwoScore ?? match.awayScore ?? 0;
   const tid = meta.tournament?.id ?? sp.get('t');
 
-  const applyMatch = (d) => { if (d && typeof d === 'object' && (d.status || d.homeScore !== undefined)) setMatch((p) => ({ ...p, ...d })); };
+  const applyMatch = (d) => {
+    if (
+        d &&
+        typeof d === 'object' &&
+        (
+            d.status ||
+            d.participantOneScore !== undefined ||
+            d.participantTwoScore !== undefined ||
+            d.homeScore !== undefined
+        )
+    ) {
+      setMatch((p) => ({ ...p, ...d }));
+    }
+  };
   const run = async (key, fn, okMsg, overrides) => {
     setBusy(key);
     try {
@@ -93,30 +106,72 @@ export default function MatchCenter() {
   };
 
   const start = () => run('start', () => matchesApi.start(matchId), 'Match started.', { 403: 'Only the assigned referee or owning organizer can start this match.' });
-  const score = (teamIdValue, type) => run(`${teamIdValue}-${scoringId(type)}`, () => matchesApi.score(matchId, { teamId: teamIdValue, scoringTypeId: scoringId(type), matchMinute: minute }), `${type.name} recorded at ${minute}'.`, { 403: 'Only the assigned referee or owning organizer can score.' });
+  const score = (participantId, type) =>
+      run(
+          `${participantId}-${scoringId(type)}`,
+          () => matchesApi.score(matchId, {
+            participantId,
+            scoringTypeId: scoringId(type),
+            matchMinute: minute,
+          }),
+          `${type.name} recorded at ${minute}'.`,
+          { 403: 'Only the assigned referee or owning organizer can score.' }
+      );
   const undo = () => run('undo', () => matchesApi.undoLast(matchId), 'Last score undone.', { 403: 'Only the assigned referee or owning organizer can undo scores.' });
   const finish = async () => { setConfirmFinish(false); await run('finish', () => matchesApi.finish(matchId), 'Match finished.', { 403: 'Only the assigned referee or owning organizer can finish this match.' }); };
 
-  const sideOf = (e) => (e.teamId === match.homeTeamId ? 'home' : 'away');
+  const sideOf = (e) => {
+    const participantOneId = match.participantOne?.id;
+    const eventParticipantId = e.participantId;
+
+    if (eventParticipantId === participantOneId) {
+      return 'home';
+    }
+
+    return 'away';
+  };
   const evLabel = (e) => e.scoringTypeName ?? e.scoringType?.name ?? scoringMap[e.scoringTypeId]?.name ?? e.type ?? 'Score';
   const evPoints = (e) => e.points ?? scoringMap[e.scoringTypeId]?.points;
   const timeline = [...events].reverse();
   const lastMinute = events.length ? Math.max(...events.map((e) => e.matchMinute ?? e.minute ?? 0)) : null;
   const shownMinute = isController ? minute : lastMinute;
 
-  const scoreCol = (side, teamIdValue, label) => (
-    <div className="space-y-2">
-      {meta.scoring.map((t) => {
-        const k = `${teamIdValue}-${scoringId(t)}`;
-        return (
-          <button key={scoringId(t)} onClick={() => score(teamIdValue, t)} disabled={!!busy} className={cx('flex w-full flex-col items-center gap-0.5 rounded-xl px-3 py-3 text-white transition active:scale-[.97] disabled:opacity-60', side === 'home' ? 'bg-brand-600 hover:bg-brand-500' : 'bg-accent-600 hover:bg-accent-500')}>
-            <span className="flex items-center gap-1.5 text-base font-bold">{busy === k ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}+{t.points} {t.name}</span>
-            <span className="max-w-full truncate text-xs text-white/75">{label}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  const scoreCol = (side, participant, label) => {
+    const participantId = participant?.id;
+
+    return (
+        <div className="space-y-2">
+          {meta.scoring.map((t) => {
+            const k = `${participantId}-${scoringId(t)}`;
+
+            return (
+                <button
+                    key={scoringId(t)}
+                    onClick={() => score(participantId, t)}
+                    disabled={!!busy || !participantId}
+                    className={cx(
+                        'flex w-full flex-col items-center gap-0.5 rounded-xl px-3 py-3 text-white transition active:scale-[.97] disabled:opacity-60',
+                        side === 'home'
+                            ? 'bg-brand-600 hover:bg-brand-500'
+                            : 'bg-accent-600 hover:bg-accent-500'
+                    )}
+                >
+            <span className="flex items-center gap-1.5 text-base font-bold">
+              {busy === k
+                  ? <Loader2 size={16} className="animate-spin" />
+                  : <Plus size={16} />}
+              +{t.points} {t.name}
+            </span>
+
+                  <span className="max-w-full truncate text-xs text-white/75">
+              {label}
+            </span>
+                </button>
+            );
+          })}
+        </div>
+    );
+  };
 
   return (
     <>
@@ -153,7 +208,10 @@ export default function MatchCenter() {
             {isController && live && (
               <div className="relative mt-4 space-y-3">
                 {meta.scoring.length ? (
-                  <div className="grid grid-cols-2 gap-3">{scoreCol('home', match.homeTeamId, `${home} · Home`)}{scoreCol('away', match.awayTeamId, `${away} · Away`)}</div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {scoreCol('home', match.participantOne, `${home} · Home`)}
+                      {scoreCol('away', match.participantTwo, `${away} · Away`)}
+                    </div>
                 ) : (
                   <p className="rounded-xl bg-amber-400/15 px-4 py-3 text-sm text-amber-200">No scoring types found for this sport. Add some under <Link to="/sports" className="underline">Sports & rules</Link>.</p>
                 )}
@@ -190,7 +248,7 @@ export default function MatchCenter() {
                   const side = sideOf(e);
                   const pts = evPoints(e);
                   return (
-                    <motion.li key={e.id ?? `${e.matchMinute}-${e.teamId}-${timeline.length - i}`} layout initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 14 }} transition={{ type: 'spring', stiffness: 400, damping: 32 }} className="relative flex gap-3 pb-5 last:pb-0">
+                    <motion.li key={e.id ?? `${e.matchMinute}-${e.participantId}-${timeline.length - i}`} layout initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 14 }} transition={{ type: 'spring', stiffness: 400, damping: 32 }} className="relative flex gap-3 pb-5 last:pb-0">
                       {i < timeline.length - 1 && <span className="absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-px bg-slate-200" />}
                       <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold', side === 'home' ? 'bg-brand-100 text-brand-700' : 'bg-accent-100 text-accent-600')}>{e.matchMinute ?? e.minute ?? 0}'</span>
                       <div className="min-w-0 pt-0.5">

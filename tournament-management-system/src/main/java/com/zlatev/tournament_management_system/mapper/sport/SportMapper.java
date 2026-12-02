@@ -24,13 +24,17 @@ public class SportMapper {
         return new SportResponseDTO(
                 sport.getId(),
                 sport.getSportName(),
+                sport.getMatchFormat(),
+                sport.getResultDirection(),
                 scoringTypes
         );
     }
 
     public static Sport toSport(CreateSportRequestDTO createSportRequestDTO) {
         return Sport.builder()
-                .sportName(createSportRequestDTO.sportName())
+                .sportName(createSportRequestDTO.sportName().trim())
+                .matchFormat(createSportRequestDTO.matchFormat())
+                .resultDirection(createSportRequestDTO.resultDirection())
                 .scoringTypes(new ArrayList<>())
                 .build();
     }
