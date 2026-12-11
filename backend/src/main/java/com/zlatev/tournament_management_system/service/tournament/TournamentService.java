@@ -147,4 +147,18 @@ public class TournamentService {
     public boolean tournamentExists(UUID tournamentId) {
         return tournamentRepository.existsById(tournamentId);
     }
+
+    @Transactional(readOnly = true)
+    public List<TournamentResponseDTO> searchByName(String query) {
+        String q = query == null ? "" : query.trim();
+        if (q.length() < 2) return List.of();
+
+        return tournamentRepository.findTop10ByNameContainingIgnoreCaseOrderByNameAsc(q)
+                .stream()
+                .map(t -> TournamentMapper.toResponse(
+                        t,
+                        tournamentParticipantRepository.countByTournamentIdAndParticipantType(t.getId(), ParticipantType.TEAM)
+                ))
+                .toList();
+    }
 }

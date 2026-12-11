@@ -6,6 +6,7 @@ import com.zlatev.tournament_management_system.service.tournament.TournamentServ
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -50,5 +51,10 @@ public class TournamentController {
     @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public void delete(@PathVariable UUID tournamentId, Authentication authentication) {
         tournamentService.deleteTournament(tournamentId, authentication.getName());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<TournamentResponseDTO>> search(@RequestParam String name) {
+        return ResponseEntity.ok(tournamentService.searchByName(name));
     }
 }

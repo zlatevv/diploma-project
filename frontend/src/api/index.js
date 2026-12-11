@@ -31,6 +31,7 @@ export const tournamentsApi = {
   matches: (id) => api.get(`/api/tournaments/${id}/matches`).then(d).then((list) => asList(list).map(normalizeMatch)),
   registerParticipant: (id, body) => api.post(`/api/tournaments/${id}/participants`, body).then(d),
   removeParticipant: (id, participantId) => api.delete(`/api/tournaments/${id}/participants/${participantId}`).then(d),
+  search: (name) => api.get('/api/tournaments/search', { params: { name } }).then(d).then(asList),
 };
 
 export const athletesApi = {
