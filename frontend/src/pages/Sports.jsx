@@ -59,28 +59,99 @@ export default function Sports() {
   );
 }
 
+
 function NewSportModal({ open, onClose, onDone }) {
   const [name, setName] = useState('');
+  const [matchFormat, setMatchFormat] = useState('SIMPLE_SCORE');
+  const [resultDirection, setResultDirection] = useState('HIGHER_IS_BETTER');
   const [busy, setBusy] = useState(false);
+
   const submit = async (e) => {
     e.preventDefault();
+
     if (!name.trim()) return toast.error('Enter a sport name.');
+
     setBusy(true);
     try {
-      await sportsApi.create(name.trim());
+      await sportsApi.create({
+        sportName: name.trim(),
+        matchFormat,
+        resultDirection,
+      });
+
       toast.success(`${name.trim()} added.`);
-      setName(''); onClose(); onDone();
+      setName('');
+      setMatchFormat('SIMPLE_SCORE');
+      setResultDirection('HIGHER_IS_BETTER');
+      onClose();
+      onDone();
     } catch (err) {
-      notifyError(err, { 409: 'A sport with that name already exists.', 403: 'Only organizers can create sports.' });
-    } finally { setBusy(false); }
+      notifyError(err, {
+        409: 'A sport with that name already exists.',
+        403: 'Only organizers can create sports.',
+      });
+    } finally {
+      setBusy(false);
+    }
   };
+
   return (
-    <Modal open={open} onClose={onClose} title="New sport">
-      <form onSubmit={submit} className="space-y-4">
-        <Field label="Sport name"><input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Football" autoFocus /></Field>
-        <div className="flex gap-2"><button className="btn-primary" disabled={busy}>{busy && <Loader2 size={15} className="animate-spin" />} Create sport</button><button type="button" className="btn-ghost" onClick={onClose}>Cancel</button></div>
-      </form>
-    </Modal>
+      <Modal open={open} onClose={onClose} title="New sport">
+        <form onSubmit={submit} className="space-y-4">
+          <Field label="Sport name">
+            <input
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Football"
+                autoFocus
+            />
+          </Field>
+
+          <Field label="Match format">
+            <select
+                className="input"
+                value={matchFormat}
+                onChange={(e) => setMatchFormat(e.target.value)}
+            >
+              <option value="SIMPLE_SCORE">Simple score</option>
+              <option value="SETS">Sets</option>
+              <option value="POINTS_AND_SETS">Points and sets</option>
+              <option value="TIME">Time</option>
+              <option value="DISTANCE">Distance</option>
+              <option value="ROUNDS">Rounds</option>
+              <option value="WIN_LOSS_DRAW">Win / Loss / Draw</option>
+              <option value="CUSTOM">Custom</option>
+            </select>
+          </Field>
+
+          <Field label="Result direction">
+            <select
+                className="input"
+                value={resultDirection}
+                onChange={(e) => setResultDirection(e.target.value)}
+            >
+              <option value="HIGHER_IS_BETTER">Higher is better</option>
+              <option value="LOWER_IS_BETTER">Lower is better</option>
+              <option value="WIN_LOSS_DRAW">Win / Loss / Draw</option>
+            </select>
+          </Field>
+
+          <div className="flex gap-2">
+            <button className="btn-primary" disabled={busy}>
+              {busy && <Loader2 size={15} className="animate-spin" />}
+              Create sport
+            </button>
+            <button
+                type="button"
+                className="btn-ghost"
+                onClick={onClose}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
   );
 }
 

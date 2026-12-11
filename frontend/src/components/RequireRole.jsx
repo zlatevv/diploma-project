@@ -8,7 +8,7 @@ export default function RequireRole({ roles, children }) {
   const location = useLocation();
   if (!isAuthenticated) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   if (roles && !roles.includes(role)) {
-    return <div className="card"><EmptyState icon={Lock} title="Admins only" text="Your account doesn't have access to this page." /></div>;
+    return <div className="card"><EmptyState icon={Lock} title="Restricted page" text="Your account doesn't have access to this page." /></div>;
   }
   return children;
 }

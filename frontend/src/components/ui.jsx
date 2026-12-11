@@ -64,11 +64,11 @@ export function AnimatedNumber({ value, className }) {
 }
 
 const TINTS = ['bg-indigo-100 text-indigo-700', 'bg-emerald-100 text-emerald-700', 'bg-amber-100 text-amber-700', 'bg-sky-100 text-sky-700', 'bg-rose-100 text-rose-700', 'bg-violet-100 text-violet-700'];
-export function TeamBadge({ name = '?', size = 'md', dark = false }) {
+export function TeamBadge({ name = '?', size = 'md', dark = false, type }) {
   const hash = [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
   const dim = size === 'lg' ? 'h-14 w-14 text-xl' : size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs';
   return (
-    <span className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-bold', dim, dark ? 'bg-white/15 text-white ring-1 ring-white/30' : TINTS[hash % TINTS.length])}>
+    <span className={cx('inline-flex shrink-0 items-center justify-center font-bold', type === 'INDIVIDUAL' ? 'rounded-lg' : 'rounded-full', dim, dark ? 'bg-white/15 text-white ring-1 ring-white/30' : TINTS[hash % TINTS.length])}>
       {name.trim().slice(0, 2).toUpperCase()}
     </span>
   );

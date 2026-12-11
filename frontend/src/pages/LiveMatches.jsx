@@ -3,14 +3,14 @@ import { Radio } from 'lucide-react';
 import { useTournaments } from '../context/TournamentsContext.jsx';
 import MatchCard from '../components/MatchCard.jsx';
 import { EmptyState, itemVariants, listVariants, PageHeader, PageLoader } from '../components/ui.jsx';
-import { teamNameMap } from '../utils/helpers.js';
+import { participantNameMap } from '../utils/helpers.js';
 
 export default function LiveMatches() {
   const { known, bundles, liveMatches, loading } = useTournaments();
   const upcoming = known.flatMap((k) => {
     const b = bundles[k.id];
     if (!b?.tournament) return [];
-    const names = teamNameMap(b.teams);
+    const names = participantNameMap(b.participants);
     return b.matches.filter((m) => m.status === 'SCHEDULED').slice(0, 3).map((match) => ({ match, names, tournament: b.tournament }));
   });
 

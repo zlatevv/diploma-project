@@ -18,7 +18,7 @@ function Notice({ ok, children }) {
   );
 }
 
-export default function GenerateFixturesModal({ open, onClose, tournament, teamCount, onDone }) {
+export default function GenerateFixturesModal({ open, onClose, tournament, participantCount, onDone }) {
   const format = tournament?.tournamentFormat;
   const [double, setDouble] = useState(true);
   const [groups, setGroups] = useState(2);
@@ -28,15 +28,15 @@ export default function GenerateFixturesModal({ open, onClose, tournament, teamC
 
   useEffect(() => {
     if (!open) return;
-    const per = Math.max(2, Math.floor(teamCount / 2));
+    const per = Math.max(2, Math.floor(participantCount / 2));
     setGroups(2); setPerGroup(per); setQualify(Math.min(2, per)); setDouble(true);
-  }, [open, teamCount]);
+  }, [open, participantCount]);
 
   let issue = null;
-  if (teamCount < 2) issue = 'Add at least 2 teams before generating fixtures.';
+  if (participantCount < 2) issue = 'Register at least 2 participants before generating fixtures.';
   if (!issue && format === 'GROUPS_PLAYOFF') {
-    if (groups * perGroup !== teamCount) issue = `${groups} groups × ${perGroup} teams = ${groups * perGroup}, but ${teamCount} teams are registered.`;
-    else if (qualify > perGroup) issue = 'Qualifying teams cannot exceed teams per group.';
+    if (groups * perGroup !== participantCount) issue = `${groups} groups × ${perGroup} participants = ${groups * perGroup}, but ${participantCount} participants are registered.`;
+    else if (qualify > perGroup) issue = 'Qualifying participants cannot exceed participants per group.';
   }
 
   const submit = async () => {
@@ -60,7 +60,7 @@ export default function GenerateFixturesModal({ open, onClose, tournament, teamC
 
   return (
     <Modal open={open} onClose={onClose} title="Generate fixtures">
-      <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">Format <FormatBadge format={format} /> · {teamCount} teams</div>
+      <div className="mb-2 flex items-center gap-2 text-sm text-slate-500">Format <FormatBadge format={format} /> · {participantCount} participants</div>
 
       {format === 'LEAGUE' && (
         <>
@@ -70,24 +70,24 @@ export default function GenerateFixturesModal({ open, onClose, tournament, teamC
       )}
 
       {format === 'KNOCKOUT' && (
-        isPowerOfTwo(teamCount)
-          ? <Notice ok>{teamCount} teams ready — a clean bracket.</Notice>
-          : <Notice>Knockout works best with 2, 4, 8, 16… teams. You have {teamCount}. The server will reject other counts and the tournament stays a draft.</Notice>
+        isPowerOfTwo(participantCount)
+          ? <Notice ok>{participantCount} participants ready — a clean bracket.</Notice>
+          : <Notice>Knockout works best with 2, 4, 8, 16… participants. You have {participantCount}. The server will reject other counts and the tournament stays a draft.</Notice>
       )}
 
       {format === 'GROUPS_PLAYOFF' && (
         <>
           <Row label="Double round-robin"><Toggle checked={double} onChange={setDouble} label="Double round-robin" /></Row>
           <Row label="Number of groups"><Stepper value={groups} onChange={setGroups} min={1} max={16} label="Number of groups" /></Row>
-          <Row label="Teams per group"><Stepper value={perGroup} onChange={setPerGroup} min={2} max={32} label="Teams per group" /></Row>
-          <Row label="Qualifying teams per group"><Stepper value={qualify} onChange={setQualify} min={1} max={32} label="Qualifying teams per group" /></Row>
+          <Row label="Participants per group"><Stepper value={perGroup} onChange={setPerGroup} min={2} max={32} label="Participants per group" /></Row>
+          <Row label="Qualifying per group"><Stepper value={qualify} onChange={setQualify} min={1} max={32} label="Qualifying participants per group" /></Row>
         </>
       )}
 
-      {issue ? <Notice>{issue}</Notice> : format === 'GROUPS_PLAYOFF' && <Notice ok>{teamCount} teams ready.</Notice>}
+      {issue ? <Notice>{issue}</Notice> : format === 'GROUPS_PLAYOFF' && <Notice ok>{participantCount} participants ready.</Notice>}
 
       <div className="mt-5 flex gap-2">
-        <button className="btn-primary" onClick={submit} disabled={busy || !!(issue && (teamCount < 2 || format === 'GROUPS_PLAYOFF'))}>
+        <button className="btn-primary" onClick={submit} disabled={busy || !!(issue && (participantCount < 2 || format === 'GROUPS_PLAYOFF'))}>
           {busy && <Loader2 size={15} className="animate-spin" />} Generate fixtures
         </button>
         <button className="btn-ghost" onClick={onClose}>Cancel</button>

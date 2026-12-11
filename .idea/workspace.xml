@@ -5,14 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b72c531b-37db-44fd-b9f3-d4cd98e7f80c" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/qodana.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/fixture/FixtureController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/fixture/FixtureController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/match/MatchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/match/MatchController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/sport/SportController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/sport/SportController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/team/TeamController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/team/TeamController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/tournament/TournamentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/java/com/zlatev/tournament_management_system/web/tournament/TournamentController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tournament-management-system/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/tournament-management-system/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -22,12 +19,16 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Enum" />
-        <option value="Interface" />
         <option value="AnnotationType" />
-        <option value="Exception" />
+        <option value="Enum" />
+        <option value="package-info" />
+        <option value="Interface" />
         <option value="Record" />
+        <option value="Exception" />
         <option value="Class" />
+        <option value="JSX File" />
+        <option value="Docker Compose" />
+        <option value="Dockerfile" />
       </list>
     </option>
   </component>
@@ -52,61 +53,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000000000000002" />
-      <entry key="S2" value="1.0001085389140567" />
-      <entry key="S5" value="1.0259557862394515" />
-      <entry key="S10" value="1.1611079955792216" />
-      <entry key="S30" value="1.5444043809159258" />
-      <entry key="S60" value="1.808390385689825" />
-      <entry key="M2" value="3.915810645261998" />
-      <entry key="M5" value="26.671804924174968" />
-      <entry key="M10" value="62.78948983732194" />
-      <entry key="M15" value="84.65055104420989" />
-      <entry key="M30" value="115.2244510265077" />
-      <entry key="H1" value="138.20505257020767" />
-      <entry key="H2" value="158.43007454636282" />
-      <entry key="H4" value="175.13472029787752" />
-      <entry key="D1" value="195.79725741119432" />
-      <entry key="W1" value="200.23049305640043" />
+      <entry key="MS100" value="1.0002841260522621" />
+      <entry key="MS500" value="1.3321633833890454" />
+      <entry key="S2" value="2.2752776651254525" />
+      <entry key="S5" value="2.6703956192953218" />
+      <entry key="S10" value="2.8277646155714224" />
+      <entry key="S30" value="3.186344832939965" />
+      <entry key="S60" value="6.065886777677048" />
+      <entry key="M2" value="14.201302570649615" />
+      <entry key="M5" value="30.58567858588321" />
+      <entry key="M10" value="49.21390027833787" />
+      <entry key="M15" value="65.67592957231885" />
+      <entry key="M30" value="105.58353315874908" />
+      <entry key="H1" value="174.0519427357426" />
+      <entry key="H2" value="302.03978732381927" />
+      <entry key="H4" value="482.5350335644243" />
+      <entry key="D1" value="832.5129956945503" />
+      <entry key="W1" value="929.3348440309195" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.280380203840635E-298" />
-      <entry key="S2" value="3.363835408234224E-75" />
-      <entry key="S5" value="1.6245530396202306E-30" />
-      <entry key="S10" value="1.274579560486391E-15" />
-      <entry key="S30" value="1.0860917069997293E-5" />
-      <entry key="S60" value="0.0034291305753072526" />
-      <entry key="M2" value="0.06906007762019119" />
-      <entry key="M5" value="0.4874273625439323" />
-      <entry key="M10" value="0.9764875994604438" />
-      <entry key="M15" value="1.2575531051863378" />
-      <entry key="M30" value="2.0547862658164266" />
-      <entry key="H1" value="4.614553237690275" />
-      <entry key="H2" value="9.383545072304175" />
-      <entry key="H4" value="14.401730860641408" />
-      <entry key="D1" value="21.22208897878587" />
-      <entry key="W1" value="22.73591774732548" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="7.220467708069258E-256" />
+      <entry key="S5" value="8.778617612465368E-103" />
+      <entry key="S10" value="9.369427737308913E-52" />
+      <entry key="S30" value="9.785229636757319E-18" />
+      <entry key="S60" value="3.1281351705392375E-9" />
+      <entry key="M2" value="5.59313734728118E-5" />
+      <entry key="M5" value="0.02037354532046389" />
+      <entry key="M10" value="0.17340787069716393" />
+      <entry key="M15" value="0.43015494227522977" />
+      <entry key="M30" value="1.753567687291275" />
+      <entry key="H1" value="5.69018394102274" />
+      <entry key="H2" value="14.42586531376563" />
+      <entry key="H4" value="28.467633610762793" />
+      <entry key="D1" value="60.429029776652435" />
+      <entry key="W1" value="70.18311731871006" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.2606164402102803" />
-      <entry key="MS500" value="0.7641882603825835" />
-      <entry key="S2" value="0.9350733581069912" />
-      <entry key="S5" value="0.9983973105652332" />
-      <entry key="S10" value="1.1445448047213094" />
-      <entry key="S30" value="1.5363086254256806" />
-      <entry key="S60" value="1.807035524864613" />
-      <entry key="M2" value="3.981472824899683" />
-      <entry key="M5" value="27.15492708711009" />
-      <entry key="M10" value="63.761447428698474" />
-      <entry key="M15" value="85.90400815881391" />
-      <entry key="M30" value="117.27574085919426" />
-      <entry key="H1" value="142.81530058079775" />
-      <entry key="H2" value="167.8087858772903" />
-      <entry key="H4" value="189.53254099459267" />
-      <entry key="D1" value="217.01834539493373" />
-      <entry key="W1" value="222.96625656483735" />
+      <entry key="MS100" value="0.0021586670740588836" />
+      <entry key="MS500" value="0.6147558564188167" />
+      <entry key="S2" value="2.003606232535623" />
+      <entry key="S5" value="2.5512100197966" />
+      <entry key="S10" value="2.766264088842221" />
+      <entry key="S30" value="3.165365798115311" />
+      <entry key="S60" value="6.055110055770255" />
+      <entry key="M2" value="14.195589756160143" />
+      <entry key="M5" value="30.602984441503885" />
+      <entry key="M10" value="49.384661767117976" />
+      <entry key="M15" value="66.10333376805325" />
+      <entry key="M30" value="107.33309426756422" />
+      <entry key="H1" value="179.73602567621455" />
+      <entry key="H2" value="316.4579824116761" />
+      <entry key="H4" value="510.9949662845269" />
+      <entry key="D1" value="892.9392091617518" />
+      <entry key="W1" value="999.517490740885" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -132,7 +133,7 @@
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;Spring Boot.TournamentManagementSystemApplication.executor&quot;: &quot;Run&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop&quot;,
     &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;/Users/tsvetanzlatev/diploma-project&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -154,12 +155,13 @@
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/frontend" />
+      <recent name="$PROJECT_DIR$/frontend/src/components" />
     </key>
   </component>
   <component name="RunManager" selected="Spring Boot.TournamentManagementSystemApplication">
     <configuration name="TournamentManagementSystemApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.zlatev.tournament_management_system.TournamentManagementSystemApplication" />
-      <module name="tournament-management-system" />
+      <module name="backend" />
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="com.zlatev.tournament_management_system.*" />
@@ -171,7 +173,7 @@
       </method>
     </configuration>
     <configuration name="RoundRobinGeneratorTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
-      <module name="tournament-management-system" />
+      <module name="backend" />
       <extension name="coverage">
         <pattern>
           <option name="PATTERN" value="com.zlatev.tournament_management_system.generator.roundrobin.*" />
@@ -190,7 +192,7 @@
     </configuration>
     <configuration name="TournamentManagementSystemApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" temporary="true" nameIsGenerated="true">
       <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UnknownPolicyInFreeMode" />
-      <module name="tournament-management-system" />
+      <module name="backend" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.zlatev.tournament_management_system.TournamentManagementSystemApplication" />
       <extension name="coverage">
         <pattern>
@@ -249,14 +251,20 @@
   <component name="UnknownFeatures">
     <option featureType="dependencySupport" implementationName="java:org.springframework:spring-core" />
     <option featureType="dependencySupport" implementationName="java:org.springframework.security:spring-security-core" />
-    <option featureType="dependencySupport" implementationName="executable:docker" />
+    <option featureType="dependencySupport" implementationName="javascript:npm:react" />
     <option featureType="dependencySupport" implementationName="java:jakarta.validation:jakarta.validation-api" />
-    <option featureType="dependencySupport" implementationName="java:jakarta.persistence:jakarta.persistence-api" />
+    <option featureType="dependencySupport" implementationName="javascript:npm:tailwindcss" />
+    <option featureType="dependencySupport" implementationName="javascript:npm:vite" />
     <option featureType="dependencySupport" implementationName="executable:kubectl" />
     <option featureType="dependencySupport" implementationName="java:org.springframework.data:spring-data-commons" />
     <option featureType="dependencySupport" implementationName="java:org.hibernate.validator:hibernate-validator" />
-    <option featureType="dependencySupport" implementationName="java:org.springframework.boot:spring-boot" />
     <option featureType="dependencySupport" implementationName="java:org.springframework:spring-webmvc" />
     <option featureType="dependencySupport" implementationName="java:org.projectlombok:lombok" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework:spring-websocket" />
+    <option featureType="dependencySupport" implementationName="executable:docker" />
+    <option featureType="dependencySupport" implementationName="java:jakarta.persistence:jakarta.persistence-api" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework:spring-messaging" />
+    <option featureType="dependencySupport" implementationName="java:org.springframework.boot:spring-boot" />
+    <option featureType="dependencySupport" implementationName="javascript:npm:postcss" />
   </component>
 </project>

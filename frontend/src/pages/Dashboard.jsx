@@ -1,45 +1,30 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Plus, RefreshCw, Search, Trophy, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { Plus, RefreshCw, Trophy, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTournaments } from '../context/TournamentsContext.jsx';
 import CreateTournamentModal from '../components/CreateTournamentModal.jsx';
 import MatchCard from '../components/MatchCard.jsx';
 import { EmptyState, FormatBadge, itemVariants, listVariants, PageHeader, StatusPill } from '../components/ui.jsx';
-import { tournamentId } from '../utils/helpers.js';
+import { athleteCountOf, teamCountOf, tournamentId } from '../utils/helpers.js';
+import TournamentSearch from '../components/TournamentSearch.jsx';
 
 export default function Dashboard() {
   const nav = useNavigate();
   const { role } = useAuth();
   const { known, bundles, liveMatches, loading, track, untrack, refresh } = useTournaments();
-  const [lookup, setLookup] = useState('');
   const [creating, setCreating] = useState(false);
   const canCreate = role === 'ORGANIZER' || role === 'ADMIN';
 
-  const open = (e) => {
-    e.preventDefault();
-    const id = lookup.trim();
-    if (!id) return toast.error('Paste a tournament ID to open it.');
-    nav(`/tournaments/${id}`);
-  };
-
   return (
     <>
-      <PageHeader
-        title="Tournaments"
-        subtitle="Browse live scores, fixtures and standings — no account needed."
-        actions={canCreate && <button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> New tournament</button>}
-      />
-
-      <form onSubmit={open} className="card mb-8 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input className="input !pl-9" placeholder="Open a tournament by ID" value={lookup} onChange={(e) => setLookup(e.target.value)} aria-label="Tournament ID" />
-        </div>
-        <button className="btn-primary">Open <ArrowRight size={15} /></button>
-      </form>
+        <PageHeader
+            title="Tournaments"
+            subtitle="Browse live scores, fixtures and standings — no account needed."
+            actions={canCreate && <button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> New tournament</button>}
+        />
+        <TournamentSearch />
 
       <section className="mb-8">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">Live now</h2>
@@ -74,7 +59,7 @@ export default function Dashboard() {
                     <h3 className="mt-3 truncate font-semibold">{t?.name ?? k.name}</h3>
                     <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
                       {t && <FormatBadge format={t.tournamentFormat} />}
-                      {b && !b.error && <span>{b.teams.length} teams · {b.matches.length} matches</span>}
+                      {b && !b.error && <span>{teamCountOf(t, b.participants)} teams · {athleteCountOf(t, b.participants)} athletes · {b.matches.length} matches</span>}
                       {b?.error && <span className="text-rose-500">Unavailable</span>}
                     </div>
                   </Link>
@@ -85,7 +70,12 @@ export default function Dashboard() {
           </motion.div>
         ) : (
           <div className="card">
-            <EmptyState icon={Trophy} title="No tournaments yet" text={canCreate ? 'Create your first tournament, or open an existing one by ID above.' : 'Paste a tournament ID above to open it. Tournaments you open are saved here.'} action={canCreate && <button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> New tournament</button>} />
+              <EmptyState
+                  icon={Trophy}
+                  title="No tournaments yet"
+                  text={canCreate ? 'Create your first tournament, or search for one above.' : 'Search for a tournament above to open it. Tournaments you open are saved here.'}
+                  action={canCreate && <button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> New tournament</button>}
+              />
           </div>
         )}
       </section>
