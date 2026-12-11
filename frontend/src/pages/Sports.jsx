@@ -62,23 +62,16 @@ export default function Sports() {
 
 function NewSportModal({ open, onClose, onDone }) {
   const [name, setName] = useState('');
-  const [matchFormat, setMatchFormat] = useState('');
-  const [resultDirection, setResultDirection] = useState('');
+  const [matchFormat, setMatchFormat] = useState('SIMPLE_SCORE');
+  const [resultDirection, setResultDirection] = useState('HIGHER_IS_BETTER');
   const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
 
-    if (!name.trim()) {
-      return toast.error('Enter a sport name.');
-    }
-
-    if (!matchFormat || !resultDirection) {
-      return toast.error('Select a match format and result direction.');
-    }
+    if (!name.trim()) return toast.error('Enter a sport name.');
 
     setBusy(true);
-
     try {
       await sportsApi.create({
         sportName: name.trim(),
@@ -88,8 +81,8 @@ function NewSportModal({ open, onClose, onDone }) {
 
       toast.success(`${name.trim()} added.`);
       setName('');
-      setMatchFormat('');
-      setResultDirection('');
+      setMatchFormat('SIMPLE_SCORE');
+      setResultDirection('HIGHER_IS_BETTER');
       onClose();
       onDone();
     } catch (err) {
@@ -121,7 +114,6 @@ function NewSportModal({ open, onClose, onDone }) {
                 value={matchFormat}
                 onChange={(e) => setMatchFormat(e.target.value)}
             >
-              <option value="">Select match format</option>
               <option value="SIMPLE_SCORE">Simple score</option>
               <option value="SETS">Sets</option>
               <option value="POINTS_AND_SETS">Points and sets</option>
@@ -139,7 +131,6 @@ function NewSportModal({ open, onClose, onDone }) {
                 value={resultDirection}
                 onChange={(e) => setResultDirection(e.target.value)}
             >
-              <option value="">Select result direction</option>
               <option value="HIGHER_IS_BETTER">Higher is better</option>
               <option value="LOWER_IS_BETTER">Lower is better</option>
               <option value="WIN_LOSS_DRAW">Win / Loss / Draw</option>
@@ -163,7 +154,6 @@ function NewSportModal({ open, onClose, onDone }) {
       </Modal>
   );
 }
-
 
 function ScoringTypeModal({ sport, onClose, onDone }) {
   const [name, setName] = useState('');

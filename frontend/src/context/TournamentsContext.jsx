@@ -1,18 +1,18 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { tournamentsApi } from '../api/index.js';
-import { asList, teamNameMap, tournamentId } from '../utils/helpers.js';
+import { participantNameMap, tournamentId } from '../utils/helpers.js';
 import { readLocal, usePolling, writeLocal } from '../utils/hooks.js';
 
 const KEY = 'tms.known';
 const Ctx = createContext(null);
 
 async function fetchBundle(id) {
-  const [tournament, teams, matches] = await Promise.all([
+  const [tournament, participants, matches] = await Promise.all([
     tournamentsApi.get(id),
     tournamentsApi.teams(id).catch(() => []),
     tournamentsApi.matches(id).catch(() => []),
   ]);
-  return { tournament, teams: asList(teams), matches: asList(matches), error: null };
+  return { tournament, participants, matches, error: null };
 }
 
 /** Tracks tournaments the user created/opened (the API has no list endpoint) and keeps them fresh. */
@@ -35,7 +35,12 @@ export function TournamentsProvider({ children }) {
     if (!quiet) setLoading(true);
     const results = await Promise.all(
       ids.map(async (id) => {
-        try { return [id, await fetchBundle(id)]; } catch (error) { return [id, { error }]; }
+        try {
+          return [id, await fetchBundle(id)];
+        } catch (error) {
+          console.error('[tournaments] bundle failed', id, error);
+          return [id, { error }];
+        }
       }),
     );
     setBundles((prev) => ({ ...prev, ...Object.fromEntries(results) }));
@@ -75,7 +80,7 @@ export function TournamentsProvider({ children }) {
       known.flatMap((k) => {
         const b = bundles[k.id];
         if (!b?.tournament) return [];
-        const names = teamNameMap(b.teams);
+        const names = participantNameMap(b.participants);
         return b.matches.filter((m) => m.status === 'LIVE').map((match) => ({ match, names, tournament: b.tournament }));
       }),
     [known, bundles],

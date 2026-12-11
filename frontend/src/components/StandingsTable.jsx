@@ -19,9 +19,12 @@ export default function StandingsTable({ title, rows, names, qualify = 0, note }
           </thead>
           <tbody>
             {rows.map((r, i) => {
-              const name = names[r.teamId] ?? `Team ${shortId(r.teamId)}`;
+                const name =
+                    names?.[r.participantId] ||
+                    r.participantName ||
+                    `Participant ${shortId(r.participantId)}`;
               return (
-                <tr key={r.teamId} className={cx('border-t border-slate-100', i < qualify && 'bg-emerald-50/70')}>
+                <tr key={r.participantId} className={cx('border-t border-slate-100', i < qualify && 'bg-emerald-50/70')}>
                   <td className={cx('border-l-4 px-3 py-2 text-center text-slate-500', i < qualify ? 'border-accent-500' : 'border-transparent')}>{i + 1}</td>
                   <td className="px-3 py-2"><span className="flex items-center gap-2 font-medium"><TeamBadge name={name} size="sm" />{name}</span></td>
                   <td className="px-3 py-2 text-center tabular-nums">{r.p}</td>
@@ -33,7 +36,7 @@ export default function StandingsTable({ title, rows, names, qualify = 0, note }
                 </tr>
               );
             })}
-            {!rows.length && <tr><td colSpan={8} className="px-3 py-6 text-center text-slate-400">No teams yet</td></tr>}
+            {!rows.length && <tr><td colSpan={8} className="px-3 py-6 text-center text-slate-400">No participants yet</td></tr>}
           </tbody>
         </table>
       </div>

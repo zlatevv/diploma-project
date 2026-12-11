@@ -7,6 +7,5 @@ public enum MatchFormat {
     TIME,
     DISTANCE,
     ROUNDS,
-    WIN_LOSS_DRAW,
     CUSTOM
 }

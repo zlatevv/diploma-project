@@ -8,7 +8,7 @@ import { useTournaments } from '../context/TournamentsContext.jsx';
 import CreateTournamentModal from '../components/CreateTournamentModal.jsx';
 import MatchCard from '../components/MatchCard.jsx';
 import { EmptyState, FormatBadge, itemVariants, listVariants, PageHeader, StatusPill } from '../components/ui.jsx';
-import { tournamentId } from '../utils/helpers.js';
+import { athleteCountOf, teamCountOf, tournamentId } from '../utils/helpers.js';
 
 export default function Dashboard() {
   const nav = useNavigate();
@@ -74,7 +74,7 @@ export default function Dashboard() {
                     <h3 className="mt-3 truncate font-semibold">{t?.name ?? k.name}</h3>
                     <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
                       {t && <FormatBadge format={t.tournamentFormat} />}
-                      {b && !b.error && <span>{b.teams.length} teams · {b.matches.length} matches</span>}
+                      {b && !b.error && <span>{teamCountOf(t, b.participants)} teams · {athleteCountOf(t, b.participants)} athletes · {b.matches.length} matches</span>}
                       {b?.error && <span className="text-rose-500">Unavailable</span>}
                     </div>
                   </Link>

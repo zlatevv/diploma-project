@@ -1,19 +1,19 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { cx, StatusPill, TeamBadge } from './ui.jsx';
-import { buildBracket, matchId, roundLabel, teamLabel } from '../utils/helpers.js';
+import { buildBracket, matchId, participantLabel, roundLabel } from '../utils/helpers.js';
 
 function BracketMatch({ m, names, tournamentId }) {
   const done = m.status === 'FINISHED';
-  const hs = m.homeScore ?? 0;
-  const as = m.awayScore ?? 0;
+  const hs = m.participantOneScore ?? 0;
+  const as = m.participantTwoScore ?? 0;
   const side = (key, score, win) => {
-    const name = teamLabel(m, key, names);
+    const name = participantLabel(m, key, names);
     const empty = name === 'TBD';
     return (
       <div className={cx('flex items-center justify-between gap-2 px-3 py-2', win && 'bg-emerald-50')}>
         <span className={cx('flex min-w-0 items-center gap-2 text-sm', empty ? 'italic text-slate-400' : 'font-medium', win && 'font-bold')}>
-          {!empty && <TeamBadge name={name} size="sm" />}<span className="truncate">{name}</span>
+          {!empty && <TeamBadge name={name} size="sm" type={key === 'one' ? m.participantOneType : m.participantTwoType} />}<span className="truncate">{name}</span>
         </span>
         <span className={cx('text-sm font-bold tabular-nums', win ? 'text-accent-600' : 'text-slate-600')}>{empty ? '' : score}</span>
       </div>
@@ -22,9 +22,9 @@ function BracketMatch({ m, names, tournamentId }) {
   return (
     <motion.div whileHover={{ y: -2 }} className="card overflow-hidden">
       <Link to={`/matches/${matchId(m)}?t=${tournamentId}`} className="block">
-        {side('home', hs, done && hs > as)}
+        {side('one', hs, done && hs > as)}
         <div className="border-t border-slate-100" />
-        {side('away', as, done && as > hs)}
+        {side('two', as, done && as > hs)}
         <div className="flex justify-end border-t border-slate-100 bg-slate-50 px-3 py-1"><StatusPill status={m.status} /></div>
       </Link>
     </motion.div>

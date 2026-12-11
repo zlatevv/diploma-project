@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @Repository
 public interface MatchRepository extends JpaRepository<Match, UUID> {
-    @EntityGraph(attributePaths = {"homeTeam", "awayTeam"})
+    @EntityGraph(attributePaths = {"participantOne", "participantTwo"})
     List<Match> findByTournamentIdOrderByRoundAsc(UUID tournamentId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

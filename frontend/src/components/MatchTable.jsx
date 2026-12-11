@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UserPlus } from 'lucide-react';
 import { AnimatedNumber, cx, itemVariants, listVariants, StatusPill, TeamBadge } from './ui.jsx';
-import { groupByRound, matchId, refereeIdOf, shortId, teamLabel } from '../utils/helpers.js';
+import { groupByRound, matchId, participantLabel, refereeIdOf, shortId } from '../utils/helpers.js';
 
 export default function MatchTable({ matches, names, tournamentId, canAssign, onAssign }) {
   const rounds = groupByRound(matches);
@@ -24,24 +24,29 @@ export default function MatchTable({ matches, names, tournamentId, canAssign, on
               </thead>
               <motion.tbody variants={listVariants} initial="hidden" animate="show">
                 {list.map((m) => {
-                  const home = teamLabel(m, 'home', names);
-                  const away = teamLabel(m, 'away', names);
+                  const home = m.participantOneName
+                      || names?.[m.participantOneId]
+                      || 'Unknown team';
+
+                  const away = m.participantTwoName
+                      || names?.[m.participantTwoId]
+                      || 'Unknown team';
                   const ref = refereeIdOf(m);
                   return (
                     <motion.tr key={matchId(m)} variants={itemVariants} className="group border-t border-slate-100 transition-colors hover:bg-brand-50/40">
-                      <td className="px-4 py-2.5"><Link to={`/matches/${matchId(m)}?t=${tournamentId}`} className="flex items-center gap-2 font-medium"><TeamBadge name={home} size="sm" />{home}</Link></td>
+                      <td className="px-4 py-2.5"><Link to={`/matches/${matchId(m)}?t=${tournamentId}`} className="flex items-center gap-2 font-medium"><TeamBadge name={home} size="sm" type={m.participantOneType} />{home}</Link></td>
                       <td className="px-2 py-2.5 text-center">
                         <Link to={`/matches/${matchId(m)}?t=${tournamentId}`} className={cx('inline-flex items-center gap-1.5 text-base font-bold', m.status === 'SCHEDULED' && 'text-slate-300')}>
-                          <AnimatedNumber value={m.homeScore ?? 0} /> <span className="text-slate-300">-</span> <AnimatedNumber value={m.awayScore ?? 0} />
+                          <AnimatedNumber value={m.participantOneScore ?? 0} /> <span className="text-slate-300">-</span> <AnimatedNumber value={m.participantTwoScore ?? 0} />
                         </Link>
                       </td>
-                      <td className="px-4 py-2.5"><Link to={`/matches/${matchId(m)}?t=${tournamentId}`} className="flex items-center gap-2 font-medium"><TeamBadge name={away} size="sm" />{away}</Link></td>
+                      <td className="px-4 py-2.5"><Link to={`/matches/${matchId(m)}?t=${tournamentId}`} className="flex items-center gap-2 font-medium"><TeamBadge name={away} size="sm" type={m.participantTwoType} />{away}</Link></td>
                       <td className="px-3 py-2.5"><StatusPill status={m.status} /></td>
                       <td className="px-3 py-2.5 text-right">
                         {canAssign && m.status === 'SCHEDULED' ? (
-                          <button className="btn-ghost !px-2.5 !py-1 text-xs" onClick={() => onAssign(m)}><UserPlus size={13} />{ref ? shortId(ref) : 'Assign'}</button>
+                          <button className="btn-ghost !px-2.5 !py-1 text-xs" onClick={() => onAssign(m)}><UserPlus size={13} />{m.refereeName ?? (ref ? shortId(ref) : 'Assign')}</button>
                         ) : (
-                          <span className="text-xs text-slate-400">{ref ? shortId(ref) : '—'}</span>
+                          <span className="text-xs text-slate-400">{m.refereeName ?? (ref ? shortId(ref) : '—')}</span>
                         )}
                       </td>
                     </motion.tr>

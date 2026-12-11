@@ -10,6 +10,8 @@ export const sportId = (s) => pick(s, 'sportId', 'id');
 export const sportName = (s) => pick(s, 'sportName', 'name') ?? 'Sport';
 export const scoringId = (t) => pick(t, 'scoringTypeId', 'id');
 export const teamId = (t) => pick(t, 'teamId', 'id');
+export const athleteId = (a) => pick(a, 'athleteId', 'id');
+export const athleteName = (a) => [a?.firstName, a?.lastName].filter(Boolean).join(' ') || a?.name || 'Athlete';
 export const matchId = (m) => pick(m, 'id', 'matchId');
 export const tournamentId = (t) => pick(t, 'id', 'tournamentId');
 export const ownerIdOf = (t) => pick(t, 'organizerId', 'ownerId', 'createdBy', 'createdById', 'creatorId') ?? t?.organizer?.id ?? t?.owner?.id;
@@ -76,55 +78,132 @@ export function extractRole(...sources) {
 /* ---------- tournament logic ---------- */
 export const isPowerOfTwo = (n) => n >= 2 && (n & (n - 1)) === 0;
 
-export const teamNameMap = (teams) => Object.fromEntries(teams.map((t) => [teamId(t), t.name]));
+export const PARTICIPANT_TYPES = { TEAM: 'Team', INDIVIDUAL: 'Athlete' };
+// AthleteGender enum values are not confirmed by the backend yet; update here if they differ.
+export const ATHLETE_GENDERS = ['MALE', 'FEMALE', 'OTHER'];
+export const titleCase = (v) => (v ? String(v).charAt(0) + String(v).slice(1).toLowerCase() : '');
+export const formatDate = (iso) => {
+  if (!iso) return '';
+  const d = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+};
 
-
-export function teamLabel(match, side, names = {}) {
-  const participant = side === 'home'
-      ? match.participantOne
-      : match.participantTwo;
-
-  if (participant) {
-    if (participant.name) return participant.name;
-
-    if (participant.team?.name) return participant.team.name;
-
-    if (participant.athlete) {
-      return `${participant.athlete.firstName} ${participant.athlete.lastName}`;
-    }
-
-    if (participant.participantName) return participant.participantName;
-
-    return 'TBD';
-  }
-
-  const id = side === 'home' ? match.homeTeamId : match.awayTeamId;
-
-  const embedded = side === 'home'
-      ? match.homeTeamName ?? match.homeTeam?.name
-      : match.awayTeamName ?? match.awayTeam?.name;
-
-  if (embedded) return embedded;
-  if (!id) return 'TBD';
-
-  return names[id] ?? `Team ${shortId(id)}`;
+/** Normalise a TournamentParticipant (or a plain Team returned by the legacy /teams endpoint). */
+export function normalizeParticipant(p) {
+  if (!p || typeof p !== 'object') return null;
+  const type = p.participantType ?? (p.athlete || p.athleteId ? 'INDIVIDUAL' : 'TEAM');
+  const plainTeam = !p.participantType && !p.team && !p.athlete && !p.athleteId;
+  const name =
+    p.displayName ?? p.participantName ??
+    (type === 'TEAM' ? p.team?.name ?? p.teamName ?? p.name : p.athlete ? athleteName(p.athlete) : p.athleteName ?? p.name) ??
+    'Unknown';
+  return {
+    id: p.participantId ?? p.id,
+    participantType: type,
+    name,
+    teamId: p.team?.id ?? p.teamId ?? (plainTeam ? p.id : undefined),
+    athleteId: p.athlete?.id ?? p.athleteId,
+    nationality: p.athlete?.nationality ?? p.nationality,
+    wins: p.wins ?? 0,
+    draws: p.draws ?? 0,
+    losses: p.losses ?? 0,
+  };
 }
 
+export const participantNameMap = (participants, teams = []) => {
+  const map = {};
 
-export function computeStandings(teamIds, matches) {
+  participants.forEach((p) => {
+    if (!p) return;
+
+    if (p.id && p.name) {
+      map[p.id] = p.name;
+    }
+
+    if (p.teamId && p.name) {
+      map[p.teamId] = p.name;
+    }
+  });
+
+  teams.forEach((t) => {
+    if (t?.id && t?.name) {
+      map[t.id] = t.name;
+    }
+  });
+
+  return map;
+};
+export const teamCountOf = (tournament, participants = []) =>
+  tournament?.teamCount ?? tournament?.numberOfTeams ?? participants.filter((p) => p.participantType === 'TEAM').length;
+export const athleteCountOf = (tournament, participants = []) =>
+  tournament?.athleteCount ?? participants.filter((p) => p.participantType === 'INDIVIDUAL').length;
+
+/** Map the backend match (participantOne/participantTwo, group, referee, tournament) to flat fields the UI reads. */
+export function normalizeMatch(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return m;
+  const p1 = normalizeParticipant(m.participantOne);
+  const p2 = normalizeParticipant(m.participantTwo);
+  const g = m.group;
+  const gKey = g && typeof g === 'object' ? g.id ?? g.name : g ?? m.groupId ?? m.groupName;
+  const gLabel = g && typeof g === 'object' ? g.name ?? g.id : g ?? m.groupName ?? m.groupId;
+  return {
+    ...m,
+    participantOneId: p1?.id ?? m.participantOneId,
+    participantTwoId: p2?.id ?? m.participantTwoId,
+    participantOneName: p1?.name ?? m.participantOneName,
+    participantTwoName: p2?.name ?? m.participantTwoName,
+    participantOneType: p1?.participantType ?? m.participantOneType,
+    participantTwoType: p2?.participantType ?? m.participantTwoType,
+    refereeId: m.referee?.id ?? m.refereeId,
+    refereeName: m.referee?.fullName ?? m.referee?.name ?? m.refereeName,
+    tournamentId: m.tournament?.id ?? m.tournamentId,
+    groupKey: gKey ?? undefined,
+    groupLabel: gLabel ?? undefined,
+    groupParticipantIds: g && typeof g === 'object' ? (g.participants ?? []).map((x) => normalizeParticipant(x)?.id).filter(Boolean) : undefined,
+  };
+}
+
+/** side: 'one' | 'two' */
+export function participantLabel(match, side, names = {}) {
+  const k = side === 'one' ? 'One' : 'Two';
+  const name = match[`participant${k}Name`];
+  if (name) return name;
+  const id = match[`participant${k}Id`];
+  if (!id) return 'TBD';
+  return names[id] ?? `Participant ${shortId(id)}`;
+}
+
+export function computeStandings(participantIds, matches) {
   const rows = new Map();
   const row = (id) => {
-    if (!rows.has(id)) rows.set(id, { teamId: id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 });
+    if (!rows.has(id)) rows.set(id, { participantId: id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 });
     return rows.get(id);
   };
-  teamIds.forEach(row);
+  participantIds.forEach((id) => {
+    const match = matches.find(
+        (m) => m.participantOneId === id || m.participantTwoId === id
+    );
+
+    const name = match
+        ? (match.participantOneId === id
+            ? match.participantOneName
+            : match.participantTwoName)
+        : undefined;
+
+    rows.set(id, {
+      participantId: id,
+      participantName: name,
+      p: 0, w: 0, d: 0, l: 0,
+      gf: 0, ga: 0, gd: 0, pts: 0,
+    });
+  });
   matches
-    .filter((m) => m.status === 'FINISHED' && m.homeTeamId && m.awayTeamId)
+    .filter((m) => m.status === 'FINISHED' && m.participantOneId && m.participantTwoId)
     .forEach((m) => {
-      const h = row(m.homeTeamId);
-      const a = row(m.awayTeamId);
-      const hg = m.homeScore ?? 0;
-      const ag = m.awayScore ?? 0;
+      const h = row(m.participantOneId);
+      const a = row(m.participantTwoId);
+      const hg = m.participantOneScore ?? 0;
+      const ag = m.participantTwoScore ?? 0;
       h.p++; a.p++;
       h.gf += hg; h.ga += ag; a.gf += ag; a.ga += hg;
       if (hg > ag) { h.w++; a.l++; h.pts += 3; }
@@ -135,7 +214,7 @@ export function computeStandings(teamIds, matches) {
   return [...rows.values()].sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf);
 }
 
-const groupKey = (m) => pick(m, 'groupName', 'group', 'groupId', 'groupLabel');
+const groupKey = (m) => m.groupKey;
 
 /** Split a GROUPS_PLAYOFF match list into group-stage matches and playoff matches. */
 export function splitStages(matches, format) {
@@ -146,8 +225,9 @@ export function splitStages(matches, format) {
   return { groupMatches: matches.filter(isGroup), playoff: matches.filter((m) => !isGroup(m)) };
 }
 
-/** Cluster group-stage matches into groups (explicit group field, otherwise connected components). */
+/** Cluster group-stage matches into groups (group object on the match, otherwise connected components of participants). */
 export function buildGroups(groupMatches) {
+  console.log("building groups")
   const explicit = groupMatches.some((m) => groupKey(m) !== undefined);
   const buckets = new Map();
   if (explicit) {
@@ -160,20 +240,20 @@ export function buildGroups(groupMatches) {
     const parent = new Map();
     const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
     groupMatches.forEach((m) => {
-      [m.homeTeamId, m.awayTeamId].forEach((t) => { if (t && !parent.has(t)) parent.set(t, t); });
-      if (m.homeTeamId && m.awayTeamId) parent.set(find(m.homeTeamId), find(m.awayTeamId));
+      [m.participantOneId, m.participantTwoId].forEach((t) => { if (t && !parent.has(t)) parent.set(t, t); });
+      if (m.participantOneId && m.participantTwoId) parent.set(find(m.participantOneId), find(m.participantTwoId));
     });
     groupMatches.forEach((m) => {
-      const k = find(m.homeTeamId ?? m.awayTeamId);
+      const k = find(m.participantOneId ?? m.participantTwoId);
       if (!buckets.has(k)) buckets.set(k, []);
       buckets.get(k).push(m);
     });
   }
   return [...buckets.values()].map((ms, i) => {
-    const ids = [...new Set(ms.flatMap((m) => [m.homeTeamId, m.awayTeamId]).filter(Boolean))];
-    const rawName = explicit ? groupKey(ms[0]) : null;
+    const ids = [...new Set([...ms.flatMap((m) => [m.participantOneId, m.participantTwoId, ...(m.groupParticipantIds ?? [])]).filter(Boolean)])];
+    const rawName = explicit ? ms[0].groupLabel : null;
     const name = rawName && /group/i.test(String(rawName)) ? String(rawName) : `Group ${rawName && String(rawName).length <= 2 ? rawName : String.fromCharCode(65 + i)}`;
-    return { name, teamIds: ids, matches: ms };
+    return { name, participantIds: ids, matches: ms };
   });
 }
 

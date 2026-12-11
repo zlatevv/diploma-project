@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ClipboardList, LogIn, LogOut, Radio, ShieldCheck, Trophy, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ClipboardList, LogIn, LogOut, Radio, ShieldCheck, Trophy, User, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTournaments } from '../context/TournamentsContext.jsx';
 import { cx, LiveDot } from './ui.jsx';
@@ -11,6 +11,7 @@ const NAV = [
   { to: '/live', label: 'Live Matches', icon: Radio },
   { to: '/sports', label: 'Sports & Rules', icon: ClipboardList },
   { to: '/teams', label: 'Teams', icon: Users },
+  { to: '/athletes', label: 'Athletes', icon: User, organizer: true },
   { to: '/admin/users', label: 'Admin Roles', icon: ShieldCheck, admin: true },
 ];
 
@@ -25,6 +26,7 @@ function Logo({ collapsed }) {
 
 function Sidebar({ collapsed, setCollapsed }) {
   const { isAdmin, isAuthenticated, email, role } = useAuth();
+  const isOrganizer = role === 'ORGANIZER' || isAdmin;
   return (
     <motion.aside
       initial={false}
@@ -39,7 +41,7 @@ function Sidebar({ collapsed, setCollapsed }) {
         </button>
       </div>
       <nav className="mt-6 flex flex-1 flex-col gap-1">
-        {NAV.filter((n) => !n.admin || isAdmin).map(({ to, label, icon: Icon, end }) => (
+        {NAV.filter((n) => (!n.admin || isAdmin) && (!n.organizer || isOrganizer)).map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to} to={to} end={end} title={label} className={({ isActive }) => cx('relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors', isActive ? 'text-white' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900')}>
             {({ isActive }) => (
               <>
@@ -52,15 +54,31 @@ function Sidebar({ collapsed, setCollapsed }) {
         ))}
       </nav>
       <div className="border-t border-slate-100 pt-3">
-        <div className="flex items-center gap-2.5 px-1.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{(email || 'G')[0].toUpperCase()}</span>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{isAuthenticated ? email : 'Guest'}</p>
-              <p className="text-xs text-slate-400">{isAuthenticated ? role : 'Public viewer'}</p>
+        {isAuthenticated ? (
+            <NavLink
+                to="/profile"
+                title="Your profile"
+                className={({ isActive }) => cx('flex items-center gap-2.5 rounded-xl px-1.5 py-1.5 transition-colors', isActive ? 'bg-brand-50' : 'hover:bg-slate-50')}
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{email[0].toUpperCase()}</span>
+              {!collapsed && (
+                  <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">{email}</span>
+          <span className="block text-xs text-slate-400">{role}</span>
+        </span>
+              )}
+            </NavLink>
+        ) : (
+            <div className="flex items-center gap-2.5 px-1.5 py-1.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">G</span>
+              {!collapsed && (
+                  <span className="min-w-0">
+          <span className="block text-sm font-medium">Guest</span>
+          <span className="block text-xs text-slate-400">Public viewer</span>
+        </span>
+              )}
             </div>
-          )}
-        </div>
+        )}
       </div>
     </motion.aside>
   );
@@ -74,7 +92,9 @@ function crumbs(pathname) {
   if (p[0] === 'live') return ['Live Matches'];
   if (p[0] === 'sports') return ['Sports & Rules'];
   if (p[0] === 'teams') return ['Teams'];
+  if (p[0] === 'athletes') return ['Athletes'];
   if (p[0] === 'admin') return ['Admin Roles'];
+  if (p[0] === 'profile') return ['Profile'];
   return ['Not found'];
 }
 
