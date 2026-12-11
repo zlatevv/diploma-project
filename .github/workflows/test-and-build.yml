@@ -36,7 +36,7 @@ jobs:
 
       - name: Build and test
         run: mvn -B verify
-        working-directory: ./tournament-management-system
+        working-directory: ./backend
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/tournament_management_system_db
           SPRING_DATASOURCE_USERNAME: postgres
